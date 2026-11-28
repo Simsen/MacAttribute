@@ -6,7 +6,7 @@ jobs:
   validate:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Schema, structure and generated files
         run: node scripts/build-library.mjs --check
       - name: zsh syntax check
