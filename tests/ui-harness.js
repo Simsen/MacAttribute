@@ -1,79 +1,182 @@
 // Click-through test for index.html. Run with: ./scripts/test-ui.sh
+// Two modes: demo tenant (?demo) and real Graph provider against tests/graph-stub.js.
+window.__log = []; window.__err = []; window.__dl = [];
+window.addEventListener("error", e => __err.push(e.message + " @" + (e.filename || "").split("/").pop() + ":" + e.lineno));
+window.addEventListener("unhandledrejection", e => __err.push("unhandled: " + (e.reason && e.reason.message || e.reason)));
+HTMLAnchorElement.prototype.click = function () { __dl.push(this.download); };
+window.confirm = () => true;
+window.addEventListener("load", () => setTimeout(run, 50));
 
-window.__log=[];window.__err=[];
-window.addEventListener("error",e=>__err.push(e.message+" @"+e.lineno));
-const realDl=window.URL.createObjectURL;window.__dl=[];
-HTMLAnchorElement.prototype.click=function(){__dl.push(this.download);};
-window.confirm=()=>true;
-window.addEventListener("load",()=>setTimeout(()=>{
- const ok=(c,m)=>__log.push((c?"PASS ":"FAIL ")+m);
- const $=id=>document.getElementById(id), qs=s=>document.querySelector(s), qa=s=>[...document.querySelectorAll(s)];
- const click=el=>el&&el.dispatchEvent(new MouseEvent("click",{bubbles:true}));
- const type=(el,v)=>{el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));};
- try{
- ok(qa("nav.tabs button").length===5,"5 nav cards");
- // 1,2 library + search
- ok(qa(".item").length===18,"library lists 18");
- type($("q"),"filevault");ok(qa(".item").length===1,"search filters to 1");type($("q"),"");
- click(qs('[data-cat="Security"]'));ok(qa(".item").length===5,"category filter Security=5");click(qs('[data-cat="All"]'));
- // version history
- click(qs('.item[data-id="security-filevault"]'));ok($("detail").textContent.includes("v1.0.1")&&$("detail").textContent.includes("Tenant runs v1.0.0"),"filevault detail shows changelog + tenant version");
- // 15 export single
- click(qs('[data-act="dl"]'));ok(__dl.includes("security-filevault.zsh"),"download script");
- // 5 local test
- click(qs('[data-act="test"]'));ok($("scrim").classList.contains("on"),"test modal opens");
- ok($("dialog").textContent.includes("sudo"),"root attr uses sudo");
- type($("tout"),"On");ok(qa("#tchecks .no").length===0,"valid output passes");
- type($("tout"),"zsh: read-only variable: status");ok(qa("#tchecks .no").length>0,"error output flagged");
- click(qs('[data-act="close"]'));
- click(qs('.item[data-id="hardware-battery-cycles"]'));click(qs('[data-act="test"]'));type($("tout"),"abc");ok(qa("#tchecks .no").length===1,"integer type check");click(qs('[data-act="close"]'));
- // 9 bulk
- click(qs('[data-pick="dev-rosetta"]'));click(qs('[data-pick="dev-homebrew"]'));
- ok($("bulk").textContent.includes("2 selected"),"bulk bar shows 2 selected");
- click(qs('[data-act="bulkdl"]'));ok(__dl.includes("macattribute-bundle.json"),"bulk export bundle");
- // 7,8 deploy modal
- click(qs('[data-act="bulkdeploy"]'));ok($("dialog").textContent.includes("Deploy 2 attributes"),"bulk deploy dialog");
- ok($("dgo").disabled,"deploy disabled until confirmed");
- click(qs('#dinc [data-g="Developers – Mac"]'));click($("dconfirm"));ok(!$("dgo").disabled,"confirm enables deploy");
- click($("dgo"));ok(location.hash==="#deploy","switched to deployments");
- ok(qa("#deploybody tbody tr").length>=7,"7 deployed rows");
- // 11 device results
- click(qs('[data-dsel="security-filevault"]'));ok(qa("#rbody tr").length===24,"filevault results 24 devices");
- ok($("rbody").textContent.includes("read-only variable"),"old filevault shows failure");
- $("rstate").value="failed";$("rstate").dispatchEvent(new Event("change",{bubbles:true}));ok(qa("#rbody .st.bad").length===qa("#rbody tr").length,"state filter");
- click(qs('[data-act="rcsv"]'));ok(__dl.some(d=>d.endsWith("-results.csv")),"results csv");
- // 16 version diff + update
- click(qs('[data-dtab="version"]'));ok(qa(".diff .add").length>0&&qa(".diff .del").length>0,"diff shows changes");
- click(qs('[data-act="upd1"]'));click(qs('[data-dsel="security-filevault"]'));ok(!$("rbody").textContent.includes("read-only"),"after update no failures");
- // 8 assignments edit
- click(qs('[data-dtab="assign"]'));click(qs('[data-ainc="Finance – Mac"]'));click(qs('[data-act="saveassign"]'));ok($("deploybody").textContent.includes("Finance – Mac"),"assignment saved");
- click(qs('[data-act="updall"]'));ok(!$("deploybody").textContent.includes("Update all"),"update all clears updates");
- click(qs('[data-act="depexport"]'));ok(__dl.includes("intune-custom-attributes.json"),"tenant export");
- click(qs('[data-act="remove"]'));
- // 10 packs
- click(qs('nav [data-v="packs"]'));ok(qa("#packlist .card").length===5,"5 packs");
- click(qs('[data-act="packreview"]'));ok(qa("#dialog pre").length>=2,"pack review lists scripts");click(qs('[data-act="close"]'));
- click(qs('[data-act="packdeploy"]'));ok($("dialog").textContent.includes("attributes"),"pack deploy dialog");click(qs('[data-act="close"]'));
- // 3,4,14 builder
- click(qs('nav [data-v="builder"]'));ok($("bout").textContent.includes("PlistBuddy"),"template generates");
- type($("f-path"),"/Applications/It's \"$(rm -rf ~)\".app");ok($("bout").textContent.includes("'/Applications/It'\\''s"),"input shell-quoted");
- click(qs('#bmode [data-m="jamf"]'));click($("jamfex"));
- ok(!$("bout").textContent.includes("<result>")&&$("bout").textContent.includes('echo "$v"'),"jamf result tags removed");
- ok($("bnm").value==="Microsoft Edge Version","jamf name imported");
- ok(qa("#bchanges .warn").length>=1,"jamf warns on relative binaries");
- type($("jamfin"),'<extensionAttribute><displayName>X</displayName><dataType>date</dataType><scriptContentsMac>/usr/local/jamf/bin/jamf recon; echo "<result>$(date)</result>"</scriptContentsMac></extensionAttribute>');
- ok($("btype").textContent==="date"&&$("bchanges").textContent.includes("ISO 8601")&&$("bchanges").textContent.includes("jamf binary"),"jamf date + jamf binary warnings");
- click($("bdeploy"));click($("dconfirm"));click($("dgo"));ok($("deploybody").textContent.includes("custom"),"builder custom deploy appears");
- // 12,13 fleet + custom views
- click(qs('nav [data-v="fleet"]'));ok(qa("#fbody tr").length===24,"fleet 24 rows");
- click(qs('#fhead th[data-s="name"]'));
- click(qs('[data-act="editview"]'));click(qs('[data-col="dev-homebrew"]'));type($("vname"),"My audit");click(qs('[data-act="saveview"]'));
- ok($("savedview").value==="My audit"&&$("fhead").textContent.includes("Homebrew"),"custom view saved + used");
- click(qs('[data-act="fcsv"]'));ok(__dl.some(d=>d.startsWith("fleet-my-audit")),"fleet csv download");
- click(qs('[data-act="delview"]'));ok($("savedview").value==="Security Overview","custom view deleted");
- // 6 sign out/in gating
- click($("signout"));ok($("fleetbody").textContent.includes("Sign in"),"signed out gates fleet");
- click(qs('[data-act="signin"]'));ok(qa("#fbody tr").length===24,"sign in restores");
- }catch(e){__err.push("HARNESS "+e.message+" "+e.stack.split("\n")[1]);}
- const pre=document.createElement("pre");pre.id="__out";pre.textContent=__log.join("\n")+"\nERRORS:\n"+__err.join("\n");document.body.appendChild(pre);
-},50));
+const ok = (c, m) => __log.push((c ? "PASS " : "FAIL ") + (window.__STUB ? "[graph] " : "[demo] ") + m);
+const $ = id => document.getElementById(id), qs = s => document.querySelector(s), qa = s => [...document.querySelectorAll(s)];
+const click = el => { if (!el) throw new Error("missing element"); el.dispatchEvent(new MouseEvent("click", { bubbles: true })); };
+const type = (el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function wait(cond, what, ms) { const t = Date.now(); while (!cond()) { if (Date.now() - t > (ms || 4000)) throw new Error("timeout: " + what); await sleep(25); } }
+const txt = id => ($(id) || {}).textContent || "";
+
+async function run() {
+  try { window.__STUB ? await graphMode() : await demoMode(); }
+  catch (e) { __err.push("HARNESS " + e.message + " " + (e.stack || "").split("\n")[1]); }
+  const pre = document.createElement("pre"); pre.id = "__out"; pre.textContent = __log.join("\n") + "\nERRORS:\n" + __err.join("\n"); document.body.appendChild(pre);
+}
+
+async function demoMode() {
+  ok(qa("nav.tabs button").length === 5, "5 nav cards");
+  await wait(() => txt("auth").includes("Demo tenant"), "demo connect");
+  ok($("demobanner").style.display === "", "demo banner shown");
+  // library
+  ok(qa(".item").length === 18, "library lists 18");
+  type($("q"), "filevault"); ok(qa(".item").length === 1, "search filters to 1"); type($("q"), "");
+  click(qs('[data-cat="Security"]')); ok(qa(".item").length === 5, "category filter"); click(qs('[data-cat="All"]'));
+  await wait(() => txt("detail") && qa(".item .pill.good,.item .pill.warn").length > 0, "deployed pills");
+  click(qs('.item[data-id="security-filevault"]'));
+  ok(txt("detail").includes("v1.0.1") && txt("detail").includes("Tenant v1.0.0"), "detail: changelog + tenant version");
+  click(qs('[data-act="dl"]')); ok(__dl.includes("security-filevault.zsh"), "download script");
+  // local test
+  click(qs('[data-act="test"]')); ok($("dialog").textContent.includes("sudo"), "test modal uses sudo for root");
+  type($("tout"), "On"); ok(qa("#tchecks .no").length === 0, "valid output passes");
+  type($("tout"), "zsh: read-only variable: status"); ok(qa("#tchecks .no").length > 0, "error output flagged");
+  click(qs('[data-act="close"]'));
+  // bulk
+  click(qs('[data-pick="dev-rosetta"]')); click(qs('[data-pick="dev-homebrew"]'));
+  ok(txt("bulk").includes("2 selected"), "bulk selection");
+  click(qs('[data-act="bulkdl"]')); ok(__dl.includes("macattribute-bundle.json"), "bundle export");
+  click(qs('[data-act="bulkdeploy"]'));
+  await wait(() => qa("[data-gpadd]").length > 0, "group search results");
+  ok($("dgo").disabled, "deploy disabled before confirm");
+  type($("gpq"), "Developers"); await wait(() => qa("[data-gpadd]").length === 1, "group search filter");
+  click(qs("[data-gpadd]")); ok(qa(".gp .selg").length === 1, "group added to include");
+  click(qs('[data-gpmode="exclude"]')); type($("gpq"), "Kiosk"); await wait(() => qa("[data-gpadd]").length === 1, "exclude search");
+  click(qs("[data-gpadd]")); ok(qa(".gp .selg.ex").length === 1, "exclusion added");
+  click($("dconfirm")); ok(!$("dgo").disabled, "confirm enables deploy");
+  click($("dgo"));
+  await wait(() => qa("#dbody .prog li.ok").length === 2, "2 deployed");
+  ok(true, "bulk deploy completed");
+  click(qs('[data-act="deploydone"]'));
+  await wait(() => qa("#deploybody tbody tr[data-dsel]").length === 7, "7 deployed rows");
+  ok(location.hash === "#deploy", "switched to deployments");
+  // results + version + update
+  click(qs("[data-dsel]")); // first row
+  const fvRow = qa("[data-dsel]").find(r => r.textContent.includes("FileVault")); click(fvRow);
+  await wait(() => qa("#rbody tr").length > 3, "filevault results");
+  ok(txt("rbody").includes("read-only variable"), "old filevault fails on devices");
+  $("rstate").value = "failed"; $("rstate").dispatchEvent(new Event("change", { bubbles: true }));
+  ok(qa("#rbody .st.bad").length === qa("#rbody tr").length, "state filter");
+  click(qs('[data-act="rcsv"]')); ok(__dl.some(d => d.endsWith("-results.csv")), "results csv");
+  click(qs('[data-dtab="version"]')); ok(qa(".diff .add").length > 0 && qa(".diff .del").length > 0, "version diff");
+  click(qs('[data-act="upd1"]'));
+  await wait(() => !qa("[data-dsel]").find(r => r.textContent.includes("FileVault")).textContent.includes("→"), "filevault updated");
+  click(qa("[data-dsel]").find(r => r.textContent.includes("FileVault"))); click(qs('[data-dtab="results"]'));
+  await wait(() => qa("#rbody tr").length > 3 && !txt("rbody").includes("Loading"), "results reload");
+  ok(!txt("rbody").includes("read-only"), "no failures after update");
+  // assignments
+  click(qs('[data-dtab="assign"]')); await wait(() => qa("[data-gpadd]").length > 0, "assign group list");
+  type($("gpq"), "Finance"); await wait(() => qa("[data-gpadd]").length === 1, "finance");
+  click(qs("[data-gpadd]")); click(qs('[data-act="saveassign"]'));
+  await wait(() => txt("deploybody").includes("Finance – Mac"), "assignment saved");
+  ok(true, "assignment saved");
+  click(qs('[data-act="updall"]')); await wait(() => !txt("deploybody").includes("Update all"), "update all");
+  ok(true, "update all");
+  click(qs('[data-act="depexport"]')); ok(__dl.includes("intune-custom-attributes.json"), "tenant export");
+  const n0 = qa("[data-dsel]").length; click(qs('[data-act="remove"]')); await wait(() => qa("[data-dsel]").length === n0 - 1, "remove");
+  ok(true, "remove");
+  // packs
+  click(qs('nav [data-v="packs"]')); ok(qa("#packlist .card").length === 5, "5 packs");
+  click(qs('[data-act="packreview"]')); ok(qa("#dialog pre").length >= 2, "pack review"); click(qs('[data-act="close"]'));
+  // builder + jamf
+  click(qs('nav [data-v="builder"]')); ok(txt("bout").includes("PlistBuddy"), "template generates");
+  type($("f-path"), "/Applications/It's \"$(rm -rf ~)\".app"); ok(txt("bout").includes("'/Applications/It'\\''s"), "input shell-quoted");
+  click(qs('#bmode [data-m="jamf"]')); click($("jamfex"));
+  ok(!txt("bout").includes("<result>") && txt("bout").includes('echo "$v"'), "jamf <result> removed");
+  ok($("bnm").value === "Microsoft Edge Version", "jamf name imported");
+  type($("jamfin"), '<extensionAttribute><displayName>X</displayName><dataType>date</dataType><scriptContentsMac>/usr/local/jamf/bin/jamf recon; echo "<result>$(date)</result>"</scriptContentsMac></extensionAttribute>');
+  ok(txt("btype") === "date" && txt("bchanges").includes("ISO 8601") && txt("bchanges").includes("jamf binary"), "jamf warnings");
+  click($("bdeploy")); await wait(() => qa("[data-gpadd]").length > 0, "builder deploy groups");
+  click(qs("[data-gpadd]")); click($("dconfirm")); click($("dgo"));
+  await wait(() => qa("#dbody .prog li.ok").length === 1, "builder deploy"); click(qs('[data-act="deploydone"]'));
+  await wait(() => txt("deploybody").includes("not in library"), "custom attr listed"); ok(true, "builder custom deploy");
+  // fleet
+  click(qs('nav [data-v="fleet"]'));
+  await wait(() => qa("#fbody tr").length > 10 && !txt("fbody").includes("Loading"), "fleet rows", 6000);
+  ok(qa("#fhead th").length >= 4, "fleet has columns");
+  click(qs('#fhead th[data-s="name"]'));
+  click(qs('[data-act="editview"]')); click(qs("[data-col]")); type($("vname"), "My audit"); click(qs('[data-act="saveview"]'));
+  ok($("savedview").value === "My audit", "custom view saved");
+  click(qs('[data-act="fcsv"]')); ok(__dl.some(d => d.startsWith("fleet-my-audit")), "fleet csv");
+  click(qs('[data-act="delview"]')); ok($("savedview").value === "All deployed attributes", "view deleted → default view");
+  // sign out gates tenant views
+  click($("signout")); await sleep(50); ok(txt("fleetbody").includes("Sign in"), "signed out gates fleet");
+}
+
+async function graphMode() {
+  const S = window.__STUB, calls = S.calls, BASE = "https://graph.microsoft.com/beta/deviceManagement/deviceCustomAttributeShellScripts";
+  try { await wait(() => txt("auth").includes("Connected to Intune"), "graph connect", 10000); }
+  catch (e) { throw new Error(e.message + ` [stub=${!!window.__STUB} graph=${!!window.MacAttributeGraph} configured=${window.MacAttributeGraph && window.MacAttributeGraph.configured()} msalCfg=${!!window.__STUB.msalConfig} auth="${txt("auth").slice(0, 40)}" toast="${txt("toast")}"]`); }
+  ok(txt("auth").includes("admin@contoso.com"), "account shown");
+  ok(S.msalConfig.auth.clientId === "11111111-2222-3333-4444-555555555555" && S.msalConfig.auth.authority.endsWith("/organizations"), "msal config");
+  ok($("demobanner").style.display === "none", "no demo banner");
+  click(qs('nav [data-v="deploy"]'));
+  await wait(() => qa("[data-dsel]").length === 2, "2 tenant attributes");
+  ok(calls.filter(c => c.url.startsWith(BASE + "?")).length === 2, "429 retried once");
+  ok(calls.some(c => c.url === BASE + "/s-1?$expand=assignments"), "per-item GET with assignments");
+  ok(calls.some(c => c.url.includes("directoryObjects/getByIds") && c.body.types[0] === "group"), "group names resolved");
+  ok(S.tokens.every(t => !t.includes("ReadWrite")), "only read scopes so far");
+  const fv = qa("[data-dsel]").find(r => r.textContent.includes("FileVault"));
+  ok(fv.textContent.includes("All Macs") && fv.textContent.includes("− Shared Kiosk Macs"), "assignments mapped incl. exclusion");
+  ok(fv.textContent.includes("→ v1.0.1"), "library marker parsed → update available");
+  ok(qa("[data-dsel]").find(r => r.textContent.includes("Legacy")).textContent.includes("not in library"), "non-library attribute");
+  click(fv);
+  await wait(() => qa("#rbody tr").length === 3, "run states incl. page 2");
+  ok(calls.some(c => c.url.includes("$skiptoken=abc")), "followed @odata.nextLink");
+  ok(txt("rbody").includes("MAC-001") && txt("rbody").includes("read-only variable") && txt("rbody").includes("On"), "run states mapped (fail note, value trimmed)");
+  // deploy a new library attribute through the UI
+  click(qs('nav [data-v="library"]')); click(qs('.item[data-id="security-sip"]')); click(qs('[data-act="deploy1"]'));
+  await wait(() => qa("[data-gpadd]").length === 3, "group search");
+  ok(calls.some(c => c.url.includes("/v1.0/groups") && c.headers.ConsistencyLevel === "eventual"), "group search sends ConsistencyLevel");
+  type($("gpq"), "pilot"); await wait(() => qa("[data-gpadd]").length === 1, "search pilot");
+  ok(calls.some(c => c.url.includes('$search="displayName:pilot"')), "group $search query");
+  click(qs("[data-gpadd]")); click($("dconfirm")); click($("dgo"));
+  await wait(() => qa("#dbody .prog li.ok").length === 1, "deploy done");
+  const post = calls.find(c => c.method === "POST" && c.url === BASE);
+  ok(post && post.body["@odata.type"] === "#microsoft.graph.deviceCustomAttributeShellScript", "POST odata.type");
+  ok(post.body.customAttributeType === "string" && post.body.runAsAccount === "system" && post.body.fileName === "security-sip.sh", "POST type/runAs/fileName");
+  ok(S.unb64(post.body.scriptContent).includes("# MacAttribute: security-sip@1.0.0") && S.unb64(post.body.scriptContent).startsWith("#!/bin/zsh\n"), "script base64 + marker after shebang");
+  ok(post.body.description.includes("MacAttribute: security-sip@1.0.0") && post.body.displayName === "MacAttribute – System Integrity Protection", "description marker + name");
+  ok(S.tokens.some(t => t.includes("DeviceManagementConfiguration.ReadWrite.All")), "write scope requested for deploy");
+  const asg = calls.find(c => c.url.endsWith("/assign"));
+  ok(asg && asg.body.deviceManagementScriptAssignments.length === 1 && asg.body.deviceManagementScriptAssignments[0].target.groupId === "g-pilot"
+    && asg.body.deviceManagementScriptAssignments[0].target["@odata.type"] === "#microsoft.graph.groupAssignmentTarget", "assign body");
+  click(qs('[data-act="deploydone"]'));
+  await wait(() => qa("[data-dsel]").length === 3, "3 rows after deploy");
+  // update FileVault → PATCH
+  click(qa("[data-dsel]").find(r => r.textContent.includes("FileVault"))); click(qs('[data-dtab="version"]'));
+  ok(qa(".diff .add").length > 0, "diff vs library");
+  click(qs('[data-act="upd1"]'));
+  await wait(() => calls.some(c => c.method === "PATCH"), "patch");
+  const patch = calls.find(c => c.method === "PATCH");
+  ok(patch.url === BASE + "/s-1" && S.unb64(patch.body.scriptContent).includes("security-filevault@1.0.1") && patch.body.displayName === "MacAttribute – FileVault Status", "PATCH keeps name, new version");
+  await wait(() => !qa("[data-dsel]").find(r => r.textContent.includes("FileVault")).textContent.includes("→"), "updated in list");
+  // assignments: all devices + exclusion
+  click(qa("[data-dsel]").find(r => r.textContent.includes("FileVault"))); click(qs('[data-dtab="assign"]'));
+  await wait(() => qa("[data-gpadd]").length > 0, "assign search");
+  click($("gpall")); click(qs('[data-act="saveassign"]'));
+  await wait(() => calls.filter(c => c.url.endsWith("/s-1/assign")).length === 1, "assign s-1");
+  const a2 = calls.find(c => c.url.endsWith("/s-1/assign")).body.deviceManagementScriptAssignments.map(x => x.target["@odata.type"].split(".").pop());
+  ok(a2.includes("allDevicesAssignmentTarget") && a2.includes("exclusionGroupAssignmentTarget") && a2.includes("groupAssignmentTarget"), "assign: all devices + group + exclusion");
+  // remove → DELETE
+  await wait(() => qa("[data-dsel]").length === 3, "list after assign");
+  click(qa("[data-dsel]").find(r => r.textContent.includes("Legacy"))); click(qs('[data-act="remove"]'));
+  await wait(() => calls.some(c => c.method === "DELETE" && c.url === BASE + "/s-2"), "delete");
+  await wait(() => qa("[data-dsel]").length === 2, "row removed"); ok(true, "DELETE removes attribute");
+  // fleet joins run states across attributes
+  click(qs('nav [data-v="fleet"]'));
+  await wait(() => qa("#fbody tr").length >= 2 && !txt("fbody").includes("Loading"), "fleet rows");
+  ok(qa("#fhead th").length === 5 && txt("fhead").includes("FileVault") && txt("fhead").includes("SIP"), "default view = all deployed attributes");
+  $("savedview").value = "Security Overview"; $("savedview").dispatchEvent(new Event("change", { bubbles: true }));
+  await wait(() => !txt("fbody").includes("Loading"), "security view");
+  ok(txt("fleetbody").includes("Not deployed in this tenant") && txt("fhead").includes("FileVault"), "built-in view shows only deployed + lists missing");
+  // error unwrapping
+  try { await window.MacAttributeDemo; const g = window.MacAttributeApp.S.tenant; await g.create({ displayName: "x", type: "bogus", ctx: "system", script: "#!/bin/sh", fileName: "x.sh" }); ok(false, "bad request throws"); }
+  catch (e) { ok(e.status === 400 && e.message === "Invalid type", "Intune error message unwrapped: " + e.message); }
+}

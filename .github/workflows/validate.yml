@@ -13,3 +13,5 @@ jobs:
         run: for f in attributes/*/*/script.zsh; do zsh -n "$f" || exit 1; done
       - name: Run scripts on a macOS runner
         run: ./scripts/test-local.sh
+      - name: UI click-through (demo + Graph stub) in headless Chrome
+        run: ./scripts/test-ui.sh
