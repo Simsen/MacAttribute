@@ -1,0 +1,15 @@
+name: Validate library
+on:
+  push:
+  pull_request:
+jobs:
+  validate:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Schema, structure and generated files
+        run: node scripts/build-library.mjs --check
+      - name: zsh syntax check
+        run: for f in attributes/*/*/script.zsh; do zsh -n "$f" || exit 1; done
+      - name: Run scripts on a macOS runner
+        run: ./scripts/test-local.sh

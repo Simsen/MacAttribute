@@ -1,0 +1,12 @@
+{
+  "$schema": "../schema/pack.schema.json",
+  "id": "platform-sso-readiness",
+  "name": "Platform SSO Readiness",
+  "description": "Track a Platform SSO rollout from pilot to every device.",
+  "attributes": [
+    "identity-psso",
+    "identity-securetoken",
+    "mdm-enrollment",
+    "os-version"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "security-local-admins",
+  "name": "Local Administrators",
+  "category": "Security",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Members of the local admin group, comma-separated. Leaves out root.",
+  "exampleOutput": "simon, itadmin",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "stable"
+}

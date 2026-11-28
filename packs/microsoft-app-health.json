@@ -1,0 +1,10 @@
+{
+  "$schema": "../schema/pack.schema.json",
+  "id": "microsoft-app-health",
+  "name": "Microsoft App Health",
+  "description": "Check that the Microsoft agents are installed and up to date.",
+  "attributes": [
+    "apps-defender",
+    "apps-company-portal"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "apps-defender",
+  "name": "Microsoft Defender Version",
+  "category": "Applications",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "The installed Defender for Endpoint version, or Not installed.",
+  "exampleOutput": "101.25092.0004",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "stable"
+}

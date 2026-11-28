@@ -1,0 +1,12 @@
+{
+  "$schema": "../schema/pack.schema.json",
+  "id": "hardware-lifecycle",
+  "name": "Hardware Lifecycle",
+  "description": "Data for planning device replacements.",
+  "attributes": [
+    "hardware-battery-cycles",
+    "hardware-arch",
+    "hardware-free-disk",
+    "os-uptime-days"
+  ]
+}

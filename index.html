@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MacAttribute — Intune Custom Attributes for macOS</title>
+<title>MacAttribute.app — macOS Custom Attributes for Intune</title>
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f62fe'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Crect x='7' y='8' width='18' height='12' rx='2'/%3E%3Cpath d='M12 24h8M16 20v4M11 13h4M11 16h7'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -154,7 +154,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>MacAttribute<span>.com</span></h1>
+    <h1>MacAttribute<span>.app</span></h1>
     <span class="tag">Mockup</span>
     <span class="grow"></span>
     <a class="gh-link" href="https://github.com/Simsen/MacAttribute" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
@@ -222,142 +222,28 @@
   <!-- PACKS -->
   <div class="view" id="v-packs">
     <div class="steps"><span>1 · Choose a pack</span><i>→</i><span>2 · Review scripts</span><i>→</i><span>3 · Pick a pilot group</span><i>→</i><span>4 · Confirm</span><i>→</i><span>5 · Monitor in Fleet Explorer</span></div>
-    <div class="cards" id="packs"></div>
+    <div class="cards" id="packlist"></div>
   </div>
 
-  <footer>MacAttribute is a design mockup. The scripts have not been production-tested, so review them before you deploy. Intune runs custom attribute scripts as root unless they are set to run in the user's context.</footer>
+  <footer>MacAttribute.app is a design mockup. The scripts have not been production-tested, so review them before you deploy. Intune runs custom attribute scripts as root unless they are set to run in the user's context.</footer>
 </div>
 
 <div class="bottombar">Made by <a href="https://www.linkedin.com/in/simoneriksendk/" target="_blank" rel="noopener noreferrer">Simon Hartmann Eriksen</a> · <a href="https://www.simsenblog.dk/tools/" target="_blank" rel="noopener noreferrer">More free tools</a> · <a href="https://www.simsenblog.dk/" target="_blank" rel="noopener noreferrer">simsenblog.dk</a></div>
 <div class="toast" id="toast"></div>
 
+<script src="library.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ---------------- library data ---------------- */
-const ATTRS=[
- {id:"security-filevault",name:"FileVault Status",cat:"Security",type:"string",ctx:"system",ver:"1.0.0",
-  desc:"Reports whether FileVault disk encryption is on, off, or in progress.",out:"On",
-  script:`#!/bin/zsh
-# FileVault status -> On | Off | Encrypting | Decrypting
-fv=$(/usr/bin/fdesetup status 2>/dev/null)
-case "$fv" in
-  *"Encryption in progress"*) echo "Encrypting" ;;
-  *"Decryption in progress"*) echo "Decrypting" ;;
-  *"FileVault is On"*)        echo "On" ;;
-  *"FileVault is Off"*)       echo "Off" ;;
-  *)                          echo "Unknown" ;;
-esac`},
- {id:"security-local-admins",name:"Local Administrators",cat:"Security",type:"string",ctx:"system",ver:"1.0.0",
-  desc:"Members of the local admin group, comma-separated. Leaves out root.",out:"simon, itadmin",
-  script:`#!/bin/zsh
-# Members of the local admin group, excluding root
-members=$(/usr/bin/dscl . -read /Groups/admin GroupMembership 2>/dev/null | /usr/bin/cut -d ' ' -f 2-)
-list=(\${(s: :)members})
-list=(\${list:#root})
-echo \${(j:, :)list:-None}`},
- {id:"security-local-admin-count",name:"Local Admin Count",cat:"Security",type:"integer",ctx:"system",ver:"1.0.0",
-  desc:"The number of local admins other than root. Good for filters and dynamic groups.",out:"1",
-  script:`#!/bin/zsh
-members=$(/usr/bin/dscl . -read /Groups/admin GroupMembership 2>/dev/null | /usr/bin/cut -d ' ' -f 2-)
-list=(\${(s: :)members})
-list=(\${list:#root})
-echo \${#list}`},
- {id:"security-firewall",name:"Firewall State",cat:"Security",type:"string",ctx:"system",ver:"1.0.0",
-  desc:"The application firewall state as Off, On or Block all. Reads the numeric state, which doesn't change across macOS versions.",out:"On",
-  script:`#!/bin/zsh
-state=$(/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate 2>/dev/null | /usr/bin/grep -o 'State = [0-9]' | /usr/bin/awk '{print $3}')
-case "$state" in
-  0) echo "Off" ;; 1) echo "On" ;; 2) echo "Block all" ;; *) echo "Unknown" ;;
-esac`},
- {id:"security-sip",name:"System Integrity Protection",cat:"Security",type:"string",ctx:"system",ver:"1.0.0",
-  desc:"Whether SIP is enabled.",out:"Enabled",
-  script:`#!/bin/zsh
-/usr/bin/csrutil status 2>/dev/null | /usr/bin/grep -q "enabled" && echo "Enabled" || echo "Disabled"`},
- {id:"identity-psso",name:"Platform SSO Registration",cat:"Identity",type:"string",ctx:"user",ver:"0.9.0",
-  desc:"Whether the signed-in user is registered for Platform SSO. Run it in the user's context.",out:"Registered",
-  script:`#!/bin/zsh
-# Run in user context
-out=$(/usr/bin/app-sso platform -s 2>/dev/null)
-if [[ -z "$out" ]]; then echo "Unavailable"
-elif echo "$out" | /usr/bin/grep -q "registrationCompleted : true"; then echo "Registered"
-elif echo "$out" | /usr/bin/grep -q "Device Configuration:" && ! echo "$out" | /usr/bin/grep -A1 "Device Configuration:" | /usr/bin/grep -q "(null)"; then echo "Pending"
-else echo "Not registered"; fi`},
- {id:"identity-securetoken",name:"Secure Token Users",cat:"Identity",type:"string",ctx:"system",ver:"0.9.0",
-  desc:"Local accounts that hold a Secure Token.",out:"simon, itadmin",
-  script:`#!/bin/zsh
-users=()
-for u in $(/usr/bin/dscl . -list /Users UniqueID | /usr/bin/awk '$2>=500{print $1}'); do
-  /usr/sbin/sysadminctl -secureTokenStatus "$u" 2>&1 | /usr/bin/grep -q "ENABLED" && users+=("$u")
-done
-echo \${(j:, :)users:-None}`},
- {id:"hardware-battery-cycles",name:"Battery Cycle Count",cat:"Hardware",type:"integer",ctx:"system",ver:"1.0.0",
-  desc:"The battery's charge cycle count. Returns -1 on Macs without a battery.",out:"142",
-  script:`#!/bin/zsh
-# -1 when no battery is present (desktops still expose AppleSmartBattery with CycleCount 0)
-info=$(/usr/sbin/ioreg -r -c AppleSmartBattery 2>/dev/null)
-echo "$info" | /usr/bin/grep -q '"BatteryInstalled" = Yes' || { echo -1; exit 0; }
-c=$(echo "$info" | /usr/bin/awk '/^ *"CycleCount" = / {print $NF; exit}')
-echo \${c:--1}`},
- {id:"hardware-arch",name:"Hardware Architecture",cat:"Hardware",type:"string",ctx:"system",ver:"1.0.0",
-  desc:"Apple silicon or Intel.",out:"arm64",script:`#!/bin/zsh
-/usr/bin/uname -m`},
- {id:"hardware-free-disk",name:"Free Disk Space (GB)",cat:"Hardware",type:"integer",ctx:"system",ver:"1.0.0",
-  desc:"Free space on the Data volume, rounded down to whole GB.",out:"212",
-  script:`#!/bin/zsh
-/bin/df -k /System/Volumes/Data | /usr/bin/awk 'NR==2{printf "%d\\n", $4/1048576}'`},
- {id:"apps-defender",name:"Microsoft Defender Version",cat:"Applications",type:"string",ctx:"system",ver:"1.0.0",
-  desc:"The installed Defender for Endpoint version, or Not installed.",out:"101.25092.0004",
-  script:`#!/bin/zsh
-MDATP=/usr/local/bin/mdatp
-if [[ -x "$MDATP" ]]; then
-  "$MDATP" health --field app_version 2>/dev/null | /usr/bin/tr -d '"'
-else
-  echo "Not installed"
-fi`},
- {id:"apps-company-portal",name:"Company Portal Version",cat:"Applications",type:"string",ctx:"system",ver:"1.0.0",
-  desc:"The installed Company Portal version.",out:"5.2610.0",
-  script:`#!/bin/zsh
-APP="/Applications/Company Portal.app"
-[[ -d "$APP" ]] && /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist" || echo "Not installed"`},
- {id:"os-version",name:"macOS Version",cat:"Operating System",type:"string",ctx:"system",ver:"1.0.0",
-  desc:"The product version with the build number.",out:"27.2.1 (25C101)",
-  script:`#!/bin/zsh
-echo "$(/usr/bin/sw_vers -productVersion) ($(/usr/bin/sw_vers -buildVersion))"`},
- {id:"os-uptime-days",name:"Days Since Restart",cat:"Operating System",type:"integer",ctx:"system",ver:"1.0.0",
-  desc:"Whole days since the last boot. Useful for restart nudges.",out:"3",
-  script:`#!/bin/zsh
-boot=$(/usr/sbin/sysctl -n kern.boottime | /usr/bin/awk -F'[ ,]' '{print $4}')
-echo $(( ( $(/bin/date +%s) - boot ) / 86400 ))`},
- {id:"mdm-enrollment",name:"MDM Enrollment",cat:"Intune & MDM",type:"string",ctx:"system",ver:"1.0.0",
-  desc:"The enrollment type as ADE, User-approved or Not enrolled.",out:"ADE",
-  script:`#!/bin/zsh
-s=$(/usr/bin/profiles status -type enrollment 2>/dev/null)
-if echo "$s" | /usr/bin/grep -q "Enrolled via DEP: Yes"; then echo "ADE"
-elif echo "$s" | /usr/bin/grep -q "MDM enrollment: Yes"; then echo "User-approved"
-else echo "Not enrolled"; fi`},
- {id:"certs-expiry",name:"Wi-Fi Certificate Expiry",cat:"Certificates",type:"date",ctx:"system",ver:"0.9.0",
-  desc:"The expiry date of the newest certificate whose subject matches the pattern, in ISO 8601 format.",out:"2027-03-14T09:12:00Z",
-  script:`#!/bin/zsh
-PATTERN="CN=\${HOST:-$(/bin/hostname -s)}"
-pem=$(/usr/bin/security find-certificate -a -p -c "$PATTERN" /Library/Keychains/System.keychain 2>/dev/null)
-[[ -z "$pem" ]] && { echo "1970-01-01T00:00:00Z"; exit 0; }
-end=$(echo "$pem" | /usr/bin/openssl x509 -noout -enddate | /usr/bin/cut -d= -f2)
-/bin/date -j -u -f "%b %e %T %Y %Z" "$end" "+%Y-%m-%dT%H:%M:%SZ"`},
- {id:"dev-rosetta",name:"Rosetta 2 Installed",cat:"Developer",type:"string",ctx:"system",ver:"1.0.0",
-  desc:"Whether Rosetta 2 is installed on an Apple silicon Mac.",out:"Not installed",
-  script:`#!/bin/zsh
-[[ "$(/usr/bin/uname -m)" != "arm64" ]] && { echo "Not applicable"; exit 0; }
-/usr/bin/pgrep -q oahd && echo "Installed" || echo "Not installed"`},
- {id:"dev-homebrew",name:"Homebrew Installed",cat:"Developer",type:"string",ctx:"system",ver:"1.0.0",
-  desc:"Whether Homebrew is present at the Apple silicon or Intel prefix.",out:"Installed",
-  script:`#!/bin/zsh
-[[ -x /opt/homebrew/bin/brew || -x /usr/local/bin/brew ]] && echo "Installed" || echo "Not installed"`},
-];
+/* Loaded from library.js, generated from attributes/ and packs/ by scripts/build-library.mjs */
+const LIB=window.MACATTRIBUTE_LIBRARY||{attributes:[],packs:[]};
+const ATTRS=LIB.attributes.map(a=>({id:a.id,name:a.name,cat:a.category,type:a.dataType,ctx:a.executionContext,ver:a.version,
+  desc:a.description,out:a.exampleOutput,script:a.script,os:a.minimumOS,status:a.status,path:a.path,author:a.author}));
 const CATS=["All",...new Set(ATTRS.map(a=>a.cat))];
-let cat="All",sel=ATTRS[0].id;
+let cat="All",sel=ATTRS[0]?.id;
 $("libn").textContent=ATTRS.length;
 
 function renderLib(){
@@ -371,10 +257,10 @@ function renderLib(){
   const a=ATTRS.find(x=>x.id===sel);
   $("detail").innerHTML=!rows.length?`<div class="hint">Nothing selected.</div>`:`
     <h3>${esc(a.name)}</h3>
-    <div class="meta"><span class="pill blue">${esc(a.cat)}</span><span class="pill type">${a.type}</span><span class="pill">${a.ctx==="user"?"User context":"Runs as root"}</span><span class="pill">v${a.ver}</span></div>
+    <div class="meta"><span class="pill blue">${esc(a.cat)}</span><span class="pill type">${a.type}</span><span class="pill">${a.ctx==="user"?"User context":"Runs as root"}</span><span class="pill">v${a.ver}</span>${a.status!=="stable"?`<span class="pill" style="color:var(--warning);border-color:var(--warning)">${esc(a.status)}</span>`:""}</div>
     <p>${esc(a.desc)}</p>
-    <dl class="kv"><dt>ID</dt><dd>${a.id}</dd><dt>Example output</dt><dd>${esc(a.out)}</dd><dt>Supported</dt><dd>macOS 14+</dd></dl>
-    <div class="code"><div class="bar"><span>${a.id}.zsh</span><button class="copy" data-copy="${esc(a.script)}">Copy</button></div><pre>${esc(a.script)}</pre></div>
+    <dl class="kv"><dt>ID</dt><dd>${a.id}</dd><dt>Example output</dt><dd>${esc(a.out)}</dd><dt>Supported</dt><dd>macOS ${esc(a.os)}+</dd><dt>Source</dt><dd><a href="https://github.com/Simsen/MacAttribute/tree/main/${esc(a.path)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary-strong)">${esc(a.path)}/</a></dd></dl>
+    <div class="code"><div class="bar"><span>${esc(a.path)}/script.zsh</span><button class="copy" data-copy="${esc(a.script)}">Copy</button></div><pre>${esc(a.script)}</pre></div>
     <div class="actions"><button class="btn" data-mock="Downloaded ${a.id}.zsh">Download</button><button class="btn" data-mock="Opened in Builder (mockup)">Customize</button><button class="btn primary" data-mock="Would deploy “${esc(a.name)}” to the selected group (mockup)">Deploy to Intune…</button></div>`;
 }
 $("q").addEventListener("input",renderLib);
@@ -502,14 +388,8 @@ $("csv").addEventListener("click",e=>{const {cols,rows}=fleetRows();
   toast("CSV copied to clipboard");});
 
 /* ---------------- packs ---------------- */
-const PACKS=[
- {n:"Security Essentials",d:"The baseline security posture for every Mac.",ids:["security-filevault","security-local-admins","security-local-admin-count","security-firewall","security-sip"]},
- {n:"Platform SSO Readiness",d:"Track a Platform SSO rollout from pilot to every device.",ids:["identity-psso","identity-securetoken","mdm-enrollment","os-version"]},
- {n:"Hardware Lifecycle",d:"Data for planning device replacements.",ids:["hardware-battery-cycles","hardware-arch","hardware-free-disk","os-uptime-days"]},
- {n:"Microsoft App Health",d:"Check that the Microsoft agents are installed and up to date.",ids:["apps-defender","apps-company-portal"]},
- {n:"Developer Macs",d:"See which developer tooling is on your Macs.",ids:["dev-rosetta","dev-homebrew","hardware-arch"]},
-];
-$("packs").innerHTML=PACKS.map(p=>`<div class="card"><h3>${esc(p.n)}<span class="grow"></span><span class="pill blue">${p.ids.length} attributes</span></h3>
+const PACKS=LIB.packs.map(p=>({n:p.name,d:p.description,ids:p.attributes}));
+$("packlist").innerHTML=PACKS.map(p=>`<div class="card"><h3>${esc(p.n)}<span class="grow"></span><span class="pill blue">${p.ids.length} attributes</span></h3>
   <p>${esc(p.d)}</p><ul>${p.ids.map(i=>`<li>${esc(ATTRS.find(a=>a.id===i).name)}</li>`).join("")}</ul>
   <div class="actions"><button class="btn" data-mock="Showing ${p.ids.length} scripts for review (mockup)">Review scripts</button><button class="btn primary" data-mock="Would assign “${esc(p.n)}” to the pilot group “Mac Pilot” after confirmation (mockup)">Deploy to pilot…</button></div></div>`).join("");
 

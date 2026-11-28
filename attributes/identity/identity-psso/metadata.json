@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "identity-psso",
+  "name": "Platform SSO Registration",
+  "category": "Identity",
+  "version": "0.9.0",
+  "dataType": "string",
+  "executionContext": "user",
+  "description": "Whether the signed-in user is registered for Platform SSO. Run it in the user's context.",
+  "exampleOutput": "Registered",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "preview"
+}

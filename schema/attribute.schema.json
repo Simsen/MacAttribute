@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://macattribute.app/schema/attribute.schema.json",
+  "title": "MacAttribute custom attribute",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "category", "version", "dataType", "executionContext", "description", "exampleOutput", "minimumOS", "author", "status"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Must equal the folder name." },
+    "name": { "type": "string", "minLength": 3, "maxLength": 60 },
+    "category": { "enum": ["Security", "Identity", "Hardware", "Applications", "Operating System", "Intune & MDM", "Certificates", "Network", "Microsoft 365", "User Experience", "Developer"] },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "dataType": { "enum": ["string", "integer", "date"], "description": "Intune custom attribute type. date output must be ISO 8601." },
+    "executionContext": { "enum": ["system", "user"], "description": "system = root (Intune default), user = signed-in user." },
+    "description": { "type": "string", "minLength": 10, "maxLength": 240 },
+    "exampleOutput": { "type": "string" },
+    "minimumOS": { "type": "string", "pattern": "^\\d+(\\.\\d+)?$" },
+    "author": { "type": "string" },
+    "status": { "enum": ["stable", "preview", "deprecated"] },
+    "notes": { "type": "string" }
+  }
+}

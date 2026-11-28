@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "hardware-free-disk",
+  "name": "Free Disk Space (GB)",
+  "category": "Hardware",
+  "version": "1.0.0",
+  "dataType": "integer",
+  "executionContext": "system",
+  "description": "Free space on the Data volume, rounded down to whole GB.",
+  "exampleOutput": "212",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "stable"
+}

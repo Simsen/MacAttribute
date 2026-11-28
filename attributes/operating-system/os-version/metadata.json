@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "os-version",
+  "name": "macOS Version",
+  "category": "Operating System",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "The product version with the build number.",
+  "exampleOutput": "27.2.1 (25C101)",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "stable"
+}

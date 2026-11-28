@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "mdm-enrollment",
+  "name": "MDM Enrollment",
+  "category": "Intune & MDM",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "The enrollment type as ADE, User-approved or Not enrolled.",
+  "exampleOutput": "ADE",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "stable"
+}

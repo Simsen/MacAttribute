@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "os-uptime-days",
+  "name": "Days Since Restart",
+  "category": "Operating System",
+  "version": "1.0.0",
+  "dataType": "integer",
+  "executionContext": "system",
+  "description": "Whole days since the last boot. Useful for restart nudges.",
+  "exampleOutput": "3",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "stable"
+}

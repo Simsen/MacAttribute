@@ -1,0 +1,13 @@
+{
+  "$schema": "../schema/pack.schema.json",
+  "id": "security-essentials",
+  "name": "Security Essentials",
+  "description": "The baseline security posture for every Mac.",
+  "attributes": [
+    "security-filevault",
+    "security-local-admins",
+    "security-local-admin-count",
+    "security-firewall",
+    "security-sip"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "../schema/pack.schema.json",
+  "id": "developer-macs",
+  "name": "Developer Macs",
+  "description": "See which developer tooling is on your Macs.",
+  "attributes": [
+    "dev-rosetta",
+    "dev-homebrew",
+    "hardware-arch"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "security-firewall",
+  "name": "Firewall State",
+  "category": "Security",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "The application firewall state as Off, On or Block all. Reads the numeric state, which doesn't change across macOS versions.",
+  "exampleOutput": "On",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "stable"
+}

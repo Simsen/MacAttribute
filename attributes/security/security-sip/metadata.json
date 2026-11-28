@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "security-sip",
+  "name": "System Integrity Protection",
+  "category": "Security",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Whether SIP is enabled.",
+  "exampleOutput": "Enabled",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "stable"
+}

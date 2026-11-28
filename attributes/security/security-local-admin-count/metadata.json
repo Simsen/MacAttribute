@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "security-local-admin-count",
+  "name": "Local Admin Count",
+  "category": "Security",
+  "version": "1.0.0",
+  "dataType": "integer",
+  "executionContext": "system",
+  "description": "The number of local admins other than root. Good for filters and dynamic groups.",
+  "exampleOutput": "1",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "stable"
+}

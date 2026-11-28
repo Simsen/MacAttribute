@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "dev-homebrew",
+  "name": "Homebrew Installed",
+  "category": "Developer",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Whether Homebrew is present at the Apple silicon or Intel prefix.",
+  "exampleOutput": "Installed",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "stable"
+}

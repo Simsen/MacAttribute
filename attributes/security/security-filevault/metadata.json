@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "security-filevault",
+  "name": "FileVault Status",
+  "category": "Security",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Reports whether FileVault disk encryption is on, off, or in progress.",
+  "exampleOutput": "On",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "stable"
+}

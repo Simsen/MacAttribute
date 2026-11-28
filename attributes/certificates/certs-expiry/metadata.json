@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "certs-expiry",
+  "name": "Wi-Fi Certificate Expiry",
+  "category": "Certificates",
+  "version": "0.9.0",
+  "dataType": "date",
+  "executionContext": "system",
+  "description": "The expiry date of the newest certificate whose subject matches the pattern, in ISO 8601 format.",
+  "exampleOutput": "2027-03-14T09:12:00Z",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "preview"
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "apps-company-portal",
+  "name": "Company Portal Version",
+  "category": "Applications",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "The installed Company Portal version.",
+  "exampleOutput": "5.2610.0",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "stable"
+}
