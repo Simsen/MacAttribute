@@ -3,12 +3,24 @@
   "id": "security-filevault",
   "name": "FileVault Status",
   "category": "Security",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "dataType": "string",
   "executionContext": "system",
   "description": "Reports whether FileVault disk encryption is on, off, or in progress.",
   "exampleOutput": "On",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "stable"
+  "status": "stable",
+  "changelog": [
+    {
+      "version": "1.0.1",
+      "date": "2026-11-28",
+      "changes": "Fix: renamed variable from status (read-only in zsh) to fv. 1.0.0 failed on every Mac."
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-11-28",
+      "changes": "Initial release."
+    }
+  ]
 }

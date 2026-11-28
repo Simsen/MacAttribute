@@ -53,6 +53,10 @@ for (const catDir of fs.readdirSync(attrDir, { withFileTypes: true }).filter(d =
     if (!/^#!\/bin\/(zsh|bash|sh)\n/.test(script)) err(rel(scriptPath), "must start with #!/bin/zsh, #!/bin/bash or #!/bin/sh");
     if (meta.dataType === "integer" && !/^-?\d+$/.test(meta.exampleOutput)) err(rel(metaPath), "integer attribute needs an integer exampleOutput");
     if (meta.dataType === "date" && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(meta.exampleOutput)) err(rel(metaPath), "date attribute needs ISO 8601 exampleOutput (YYYY-MM-DDTHH:MM:SSZ)");
+    if (Array.isArray(meta.changelog)) {
+      if (meta.changelog[0]?.version !== meta.version) err(rel(metaPath), `changelog[0].version must equal version ${meta.version}`);
+      meta.changelog.forEach((c, i) => { if (!c.version || !c.date || !c.changes) err(rel(metaPath), `changelog[${i}] needs version, date and changes`); });
+    }
     const { $schema, ...clean } = meta;
     attributes.push({ ...clean, path: rel(dir), script: script.trimEnd() });
   }

@@ -94,7 +94,7 @@
       "id": "hardware-battery-cycles",
       "name": "Battery Cycle Count",
       "category": "Hardware",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "dataType": "integer",
       "executionContext": "system",
       "description": "The battery's charge cycle count. Returns -1 on Macs without a battery.",
@@ -102,6 +102,18 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "changelog": [
+        {
+          "version": "1.1.0",
+          "date": "2026-11-28",
+          "changes": "Return -1 when BatteryInstalled is No. Desktops expose AppleSmartBattery with CycleCount 0."
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-11-28",
+          "changes": "Initial release."
+        }
+      ],
       "path": "attributes/hardware/hardware-battery-cycles",
       "script": "#!/bin/zsh\n# -1 when no battery is present (desktops still expose AppleSmartBattery with CycleCount 0)\ninfo=$(/usr/sbin/ioreg -r -c AppleSmartBattery 2>/dev/null)\necho \"$info\" | /usr/bin/grep -q '\"BatteryInstalled\" = Yes' || { echo -1; exit 0; }\nc=$(echo \"$info\" | /usr/bin/awk '/^ *\"CycleCount\" = / {print $NF; exit}')\necho ${c:--1}"
     },
@@ -199,7 +211,7 @@
       "id": "security-filevault",
       "name": "FileVault Status",
       "category": "Security",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dataType": "string",
       "executionContext": "system",
       "description": "Reports whether FileVault disk encryption is on, off, or in progress.",
@@ -207,6 +219,18 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "changelog": [
+        {
+          "version": "1.0.1",
+          "date": "2026-11-28",
+          "changes": "Fix: renamed variable from status (read-only in zsh) to fv. 1.0.0 failed on every Mac."
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-11-28",
+          "changes": "Initial release."
+        }
+      ],
       "path": "attributes/security/security-filevault",
       "script": "#!/bin/zsh\n# FileVault status -> On | Off | Encrypting | Decrypting\nfv=$(/usr/bin/fdesetup status 2>/dev/null)\ncase \"$fv\" in\n  *\"Encryption in progress\"*) echo \"Encrypting\" ;;\n  *\"Decryption in progress\"*) echo \"Decrypting\" ;;\n  *\"FileVault is On\"*)        echo \"On\" ;;\n  *\"FileVault is Off\"*)       echo \"Off\" ;;\n  *)                          echo \"Unknown\" ;;\nesac"
     },

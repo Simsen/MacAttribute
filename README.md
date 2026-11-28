@@ -15,6 +15,8 @@ schema/             JSON Schemas for metadata and packs
 scripts/
   build-library.mjs validates everything and generates library.js + library.json
   test-local.sh     runs each script on this Mac and checks the output type
+  test-ui.sh        click-through test of the web app in headless Chrome
+tests/              UI test harness
 library.js          generated, loaded by index.html (also works from file://)
 library.json        generated, for other tools
 index.html          the web app (mockup)
@@ -35,14 +37,37 @@ The library works without the app: browse `attributes/`, copy a `script.zsh` and
 | Certificates | Certificate expiry (date) |
 | Developer | Homebrew, Rosetta 2 |
 
-## Mockup views
+## Feature coverage
 
-- **Library**: searchable attributes from `library.js`, with metadata, source link and a copyable script
-- **Builder**: templates that generate shell-quoted scripts
-- **Fleet Explorer**: saved views, status grading, sort/filter, CSV export and stale/no-result handling (sample data)
-- **Attribute Packs**: bundles from `packs/` with a review, pilot, confirm and monitor flow
+The mockup covers every capability in the competitive feature matrix (spec section 5):
 
-Same design system as MSIinfo.com, MacPPPC.com, AutopilotQR.app and IntuneScope.app.
+| Capability | Where in the mockup |
+|---|---|
+| Community attribute library | `attributes/`, Library |
+| Searchable attribute catalog | Library: search and category filters |
+| Graphical attribute builder | Builder |
+| Parameterized templates | Builder → Template (6 templates, input is shell-quoted) |
+| Integrated local testing | "Test on this Mac": copy, run with `pbpaste \| sudo /bin/zsh`, paste output, validated against the data type |
+| Intune Graph integration | Sign in to Intune (delegated permissions; sample tenant) |
+| Attribute deployment | Deploy dialog: name prefix, review, explicit confirmation |
+| Group assignment management | Deploy dialog + Deployments → Assignments (include / exclude) |
+| Bulk deployment | Library multi-select → Deploy N |
+| Attribute packs | Attribute Packs → review, export, deploy |
+| Device result reporting | Deployments → Device results (success / failed / pending, filter, CSV) |
+| Cross-attribute fleet reporting | Fleet Explorer |
+| User-defined inventory views | Fleet Explorer → Customize columns → Save view |
+| Jamf attribute import | Builder → Import or edit script (XML export or script; strips `<result>`, maps type, flags Jamf-only code) |
+| Attribute export | Download script + metadata, bundle export, pack export, tenant export (JSON), CSV |
+| Attribute version management | `changelog` in metadata, tenant vs library version, line diff, Update / Update all |
+| Browser-based admin experience | Single static page, no backend |
+
+## Tests
+
+```sh
+node scripts/build-library.mjs --check   # schema, structure, generated files
+./scripts/test-local.sh                  # runs every attribute script on this Mac
+./scripts/test-ui.sh                     # click-through test of index.html in headless Chrome
+```
 
 ## Contributing
 

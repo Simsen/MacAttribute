@@ -26,12 +26,13 @@
   *{box-sizing:border-box}
   html{color-scheme:light dark}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--fg);min-height:100vh;background:var(--bg)}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom))}
+  body.modal-open{overflow:hidden}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom))}
   .bottombar{position:fixed;left:0;right:0;bottom:0;z-index:10;border-top:1px solid var(--border);background:var(--card);
     text-align:center;font-size:12px;color:var(--muted-fg);padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
   .bottombar a{font-weight:500;color:var(--fg);text-decoration:none;transition:.15s}
   .bottombar a:hover{color:var(--primary);text-decoration:underline}
-  header{display:flex;align-items:center;gap:10px;padding:16px 0;border-bottom:1px solid var(--border);margin-bottom:20px}
+  header{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);margin-bottom:20px;min-height:69px}
   h1{font:700 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;letter-spacing:.2px}
   h1 span{color:var(--muted-fg)}
   .tag{font-size:12px;font-weight:500;color:var(--primary-strong);border:1px solid var(--primary);border-radius:99px;padding:2px 10px;background:var(--card)}
@@ -39,22 +40,34 @@
   .gh-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--muted-fg);text-decoration:none;font-size:14px;font-weight:500}
   .gh-link svg{width:18px;height:18px;fill:currentColor}
   .gh-link:hover{color:var(--fg)}
+  /* Intune connection, same pattern as MacPPPC's TopBar */
+  .conn{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 12px;border-radius:.6rem;
+    border:1px solid color-mix(in srgb,var(--primary) 30%,transparent);background:color-mix(in srgb,var(--primary) 7%,transparent)}
+  .conn .dot{position:relative;width:8px;height:8px}
+  .conn .dot::before,.conn .dot::after{content:"";position:absolute;inset:0;border-radius:99px;background:var(--primary)}
+  .conn .dot::before{animation:ping 1.6s cubic-bezier(0,0,.2,1) infinite;opacity:.6}
+  @keyframes ping{75%,100%{transform:scale(2.2);opacity:0}}
+  .conn .l1{font-size:11px;font-weight:500;color:var(--primary-strong);line-height:1.2}
+  .conn .l2{font-size:10px;color:var(--muted-fg);line-height:1.2}
+  .iconbtn{background:none;border:0;color:var(--muted-fg);padding:4px;border-radius:.4rem;cursor:pointer;display:flex}
+  .iconbtn:hover{color:var(--fg);background:var(--card-elevated)}
+  .iconbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .sub{color:var(--muted-fg);font-size:16px;line-height:1.5;margin:0 0 18px}
   .notice{background:color-mix(in srgb,var(--warning) 9%,var(--card));border:1px solid color-mix(in srgb,var(--warning) 45%,var(--border));
     color:var(--fg);border-radius:.75rem;padding:10px 14px;font-size:13px;margin-bottom:18px}
   .notice b{color:var(--warning)}
 
   /* nav: icon cards, same as MacPPPC's Choice component */
-  nav.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:24px}
+  nav.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:24px}
   nav.tabs button{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:14px;border-radius:.75rem;
     border:1px solid var(--border);background:var(--card);color:var(--fg);font:inherit;cursor:pointer;
     box-shadow:var(--shadow-soft);transition:border-color .15s,background .15s,box-shadow .15s;min-width:0}
   nav.tabs button:hover{border-color:var(--border-strong);background:color-mix(in srgb,var(--card-elevated) 50%,var(--card))}
   nav.tabs button[aria-selected=true]{border-color:color-mix(in srgb,var(--primary) 60%,transparent);
     background:color-mix(in srgb,var(--primary) 6%,var(--card));box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 40%,transparent)}
-  nav.tabs .ic{width:32px;height:32px;border-radius:.5rem;flex:none;display:flex;align-items:center;justify-content:center;
+  .ic{width:32px;height:32px;border-radius:.5rem;flex:none;display:flex;align-items:center;justify-content:center;
     background:color-mix(in srgb,var(--muted) 70%,transparent);color:var(--muted-fg);transition:.15s}
-  nav.tabs .ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   nav.tabs [aria-selected=true] .ic{background:color-mix(in srgb,var(--primary) 15%,transparent);color:var(--primary)}
   nav.tabs .tt{font-size:14px;font-weight:500;line-height:1.25}
   nav.tabs [aria-selected=true] .tt{color:var(--primary-strong)}
@@ -62,64 +75,93 @@
   nav.tabs button>div:last-child{min-width:0}
   .view{display:none}.view.on{display:block}
 
-  section{margin-top:26px}section:first-child{margin-top:0}
-  h2{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-fg);margin:0 0 10px}
-  .count{color:var(--muted-fg);font-size:12px;margin-left:6px;text-transform:none;letter-spacing:0}
+  section{margin-top:26px}
+  h2{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-fg);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .count{color:var(--muted-fg);font-size:12px;text-transform:none;letter-spacing:0;font-weight:400}
   .toolrow{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
-  input[type=search],input[type=text],select{background:var(--input);border:1px solid var(--border);color:var(--fg);border-radius:.5rem;
+  input[type=search],input[type=text],select,textarea{background:var(--input);border:1px solid var(--border);color:var(--fg);border-radius:.5rem;
     padding:8px 12px;font-size:14px;outline:none;font-family:inherit}
-  input:focus,select:focus{border-color:var(--primary)}
+  textarea{font:13px/1.5 var(--mono);width:100%;resize:vertical}
+  input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+  input[type=checkbox]{accent-color:var(--primary);width:16px;height:16px;margin:0;cursor:pointer;flex:none}
   #q{flex:1;min-width:220px}
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-  .chip{background:var(--card);border:1px solid var(--border);color:var(--muted-fg);border-radius:99px;padding:4px 12px;font-size:12px;cursor:pointer}
+  .chip{background:var(--card);border:1px solid var(--border);color:var(--muted-fg);border-radius:99px;padding:4px 12px;font-size:12px;cursor:pointer;font-family:inherit}
   .chip:hover{color:var(--fg);border-color:var(--border-strong)}
   .chip.on{color:var(--primary-strong);border-color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,var(--card))}
-  .btn{background:var(--card);border:1px solid var(--border);color:var(--fg);border-radius:.5rem;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:var(--shadow-soft);font-family:inherit}
+  .chip.ex.on{color:var(--destructive);border-color:var(--destructive);background:color-mix(in srgb,var(--destructive) 8%,var(--card))}
+  .btn{background:var(--card);border:1px solid var(--border);color:var(--fg);border-radius:.5rem;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:var(--shadow-soft);font-family:inherit;white-space:nowrap}
   .btn:hover{border-color:var(--primary)}
   .btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
   .btn.primary:hover{filter:brightness(1.08)}
-  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.danger{color:var(--destructive)}
+  .btn.danger:hover{border-color:var(--destructive)}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .btn:disabled{opacity:.5;cursor:not-allowed;filter:none}
 
   /* library */
   .lib{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
   .list{display:flex;flex-direction:column;gap:8px}
-  .item{background:var(--card);border:1px solid var(--border);border-radius:.75rem;box-shadow:var(--shadow-soft);padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+  .item{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:.75rem;box-shadow:var(--shadow-soft);padding:12px 14px;cursor:pointer}
   .item:hover{border-color:var(--border-strong)}
   .item.sel{border-color:var(--primary);box-shadow:var(--shadow-lift)}
+  .item input{margin-top:2px}
+  .item .body{flex:1;min-width:0}
   .item .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
   .item .d{color:var(--muted-fg);font-size:13px;margin-top:4px;line-height:1.4}
+  .bulk{position:sticky;top:8px;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);
+    border:1px solid var(--primary);border-radius:.75rem;box-shadow:var(--shadow-lift);padding:8px 10px 8px 14px;margin-bottom:10px;font-size:13px}
+  .bulk b{color:var(--primary-strong)}
+  .linkbtn{background:none;border:0;color:var(--muted-fg);font:inherit;font-size:12px;cursor:pointer;padding:0;text-decoration:underline}
+  .linkbtn:hover{color:var(--fg)}
   .pill{font-size:11px;font-weight:500;border:1px solid var(--border);border-radius:99px;padding:1px 8px;color:var(--muted-fg);white-space:nowrap}
   .pill.type{font-family:var(--mono)}
   .pill.blue{color:var(--primary-strong);border-color:var(--primary)}
+  .pill.warn{color:var(--warning);border-color:var(--warning)}
+  .pill.bad{color:var(--destructive);border-color:var(--destructive)}
+  .pill.good{color:var(--ok);border-color:var(--ok)}
   .detail{position:sticky;top:12px;background:var(--card);border:1px solid var(--border);border-radius:.75rem;box-shadow:var(--shadow-soft);padding:16px}
   .detail h3{margin:0 0 4px;font-size:18px}
-  .detail .meta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
   .detail p{margin:0 0 12px;color:var(--muted-fg);font-size:14px;line-height:1.5}
   .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;margin:12px 0}
-  .kv dt{color:var(--muted-fg)}.kv dd{margin:0;font-family:var(--mono)}
+  .kv dt{color:var(--muted-fg)}.kv dd{margin:0;font-family:var(--mono);word-break:break-all}
+  .kv a{color:var(--primary-strong)}
   .code{background:var(--card-elevated);border:1px solid var(--border);border-radius:.6rem;overflow:hidden;margin-top:10px}
-  .code .bar{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted-fg)}
+  .code .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted-fg)}
   .code pre{margin:0;padding:12px;font:13px/1.55 var(--mono);color:var(--primary-strong);white-space:pre;overflow-x:auto;max-height:340px}
-  .copy{flex:none;background:var(--card);border:1px solid var(--border);color:var(--muted-fg);border-radius:.5rem;padding:4px 9px;font-size:12px;cursor:pointer}
+  .copy{flex:none;background:var(--card);border:1px solid var(--border);color:var(--muted-fg);border-radius:.5rem;padding:4px 9px;font-size:12px;cursor:pointer;font-family:inherit}
   .copy:hover{color:var(--fg);border-color:var(--primary)}
   .copy.ok{color:var(--primary-strong);border-color:var(--primary)}
   .out{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px}
   .out code{font-family:var(--mono);background:var(--muted);border-radius:.4rem;padding:3px 8px}
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .versions{list-style:none;margin:12px 0 0;padding:0;font-size:13px;border-left:2px solid var(--border)}
+  .versions li{padding:2px 0 8px 12px;position:relative;line-height:1.45}
+  .versions li::before{content:"";position:absolute;left:-5px;top:7px;width:8px;height:8px;border-radius:99px;background:var(--border-strong)}
+  .versions li:first-child::before{background:var(--primary)}
+  .versions b{font-family:var(--mono);font-weight:600}
+  .versions span{color:var(--muted-fg)}
 
   /* builder */
   .builder{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px;align-items:start}
   .panel{background:var(--card);border:1px solid var(--border);border-radius:.75rem;box-shadow:var(--shadow-soft);padding:16px}
   .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-  .field label{font-size:12px;color:var(--muted-fg);font-weight:500}
+  .field label,.flabel{font-size:12px;color:var(--muted-fg);font-weight:500}
   .field input,.field select{width:100%}
   .seg{display:flex;border:1px solid var(--border);border-radius:.5rem;overflow:hidden}
-  .seg button{flex:1;background:var(--input);border:0;border-right:1px solid var(--border);color:var(--muted-fg);padding:8px;font:13px inherit;cursor:pointer}
+  .seg button{flex:1;background:var(--input);border:0;border-right:1px solid var(--border);color:var(--muted-fg);padding:8px;font:13px inherit;font-family:inherit;cursor:pointer}
   .seg button:last-child{border-right:0}
   .seg button.on{background:color-mix(in srgb,var(--primary) 12%,var(--card));color:var(--primary-strong);font-weight:600}
+  .seg.big{margin-bottom:16px}
   .hint{font-size:12px;color:var(--muted-fg);line-height:1.45}
+  .changes{list-style:none;margin:10px 0 0;padding:0;font-size:13px;display:flex;flex-direction:column;gap:6px}
+  .changes li{display:flex;gap:8px;line-height:1.4}
+  .changes li::before{flex:none;font-weight:700}
+  .changes li.fix::before{content:"✓";color:var(--ok)}
+  .changes li.warn::before{content:"!";color:var(--warning);width:9px;text-align:center}
 
-  /* stats + fleet */
+  /* stats + tables */
   .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
   .stat{background:var(--card);border:1px solid var(--border);border-radius:.75rem;box-shadow:var(--shadow-soft);padding:12px 14px}
   .stat .k{font-size:12px;color:var(--muted-fg)}
@@ -128,17 +170,43 @@
   .tablewrap{overflow-x:auto;border-radius:.75rem;box-shadow:var(--shadow-soft)}
   table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--border);border-radius:.75rem;overflow:hidden;font-size:13px}
   th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:middle;white-space:nowrap}
-  th{background:var(--card-elevated);color:var(--muted-fg);font-weight:600;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;user-select:none}
-  th:hover{color:var(--fg)}
+  th{background:var(--card-elevated);color:var(--muted-fg);font-weight:600;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;user-select:none}
+  th[data-s]{cursor:pointer}th[data-s]:hover{color:var(--fg)}
   td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono)}
-  td.dev{font-family:var(--mono);color:var(--primary-strong)}
+  td.dev,td.mono{font-family:var(--mono)}
+  td.dev{color:var(--primary-strong)}
   tr:last-child td{border-bottom:none}
-  tr:hover td{background:var(--muted)}
+  tbody tr:hover td{background:var(--muted)}
+  tr.click{cursor:pointer}
+  tr.sel td{background:color-mix(in srgb,var(--primary) 7%,var(--card))}
+  td.wraptext{white-space:normal}
   .st{display:inline-flex;align-items:center;gap:6px}
-  .st::before{content:"";width:7px;height:7px;border-radius:99px;background:currentColor}
+  .st::before{content:"";width:7px;height:7px;border-radius:99px;background:currentColor;flex:none}
   .st.good{color:var(--ok)}.st.bad{color:var(--destructive)}.st.warn{color:var(--warning)}
   .st.none{color:var(--muted-fg)}.st.none::before{background:none;border:1.5px dashed currentColor;width:5px;height:5px}
   .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted-fg);margin-top:10px}
+  .rbar{display:flex;height:6px;width:120px;border-radius:99px;overflow:hidden;background:var(--muted)}
+  .rbar i{display:block;height:100%}
+  .rtxt{font-size:11px;color:var(--muted-fg);margin-top:4px;font-variant-numeric:tabular-nums}
+  .gchips{line-height:1.9;max-width:260px}
+  .gchip{display:inline-block;font-size:11px;line-height:1.5;border-radius:99px;padding:1px 8px;margin-right:4px;background:var(--muted);color:var(--fg);white-space:nowrap}
+  .gchip.ex{background:color-mix(in srgb,var(--destructive) 12%,var(--card));color:var(--destructive)}
+  .dpanel{margin-top:16px;background:var(--card);border:1px solid var(--border);border-radius:.75rem;box-shadow:var(--shadow-soft);padding:16px}
+  .dpanel h3{margin:0;font-size:17px}
+  .subtabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:14px 0 14px}
+  .subtabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted-fg);padding:8px 12px;font:500 13px inherit;font-family:inherit;cursor:pointer;margin-bottom:-1px}
+  .subtabs button.on{color:var(--primary-strong);border-bottom-color:var(--primary)}
+  .subtabs button:hover{color:var(--fg)}
+  .diff{font:12.5px/1.55 var(--mono);margin:0;padding:10px 0;overflow-x:auto;max-height:360px}
+  .diff div{padding:0 12px;white-space:pre}
+  .diff .add{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--fg)}
+  .diff .del{background:color-mix(in srgb,var(--destructive) 14%,transparent);color:var(--fg)}
+  .diff .add::before{content:"+ ";color:var(--ok)}.diff .del::before{content:"− ";color:var(--destructive)}
+  .diff .same{color:var(--muted-fg)}.diff .same::before{content:"  "}
+  .empty{background:var(--card);border:1px dashed var(--border-strong);border-radius:.75rem;padding:40px 20px;text-align:center}
+  .empty .big{font-size:16px;font-weight:600;margin-bottom:6px}
+  .empty p{color:var(--muted-fg);font-size:14px;margin:0 0 16px}
+  .colpicker{background:var(--card);border:1px solid var(--border);border-radius:.75rem;box-shadow:var(--shadow-soft);padding:14px;margin-bottom:12px}
 
   /* packs */
   .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
@@ -151,11 +219,34 @@
   .steps span{background:var(--card);border:1px solid var(--border);border-radius:99px;padding:4px 10px}
   .steps i{font-style:normal;opacity:.6}
 
+  /* modal */
+  .scrim{position:fixed;inset:0;z-index:30;background:rgba(5,8,18,.55);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:6vh 16px;overflow-y:auto}
+  .scrim.on{display:flex}
+  .dialog{background:var(--card);border:1px solid var(--border);border-radius:.9rem;box-shadow:0 24px 60px rgba(0,0,0,.35);width:100%;max-width:680px}
+  .dialog .dh{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border)}
+  .dialog .dh h3{margin:0;font-size:16px}
+  .dialog .dh .hint{margin-top:2px}
+  .dialog .db{padding:16px 18px;max-height:62vh;overflow-y:auto}
+  .dialog .df{display:flex;align-items:center;gap:8px;padding:12px 18px;border-top:1px solid var(--border);background:var(--card-elevated);border-radius:0 0 .9rem .9rem}
+  .alist{border:1px solid var(--border);border-radius:.6rem;overflow:hidden;margin-bottom:16px}
+  .alist div{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);font-size:13px}
+  .alist div:last-child{border-bottom:0}
+  .confirm{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid color-mix(in srgb,var(--warning) 45%,var(--border));
+    background:color-mix(in srgb,var(--warning) 7%,var(--card));border-radius:.6rem;font-size:13px;line-height:1.45;cursor:pointer}
+  .checks{list-style:none;margin:12px 0 0;padding:0;font-size:13px;display:flex;flex-direction:column;gap:6px}
+  .checks li{display:flex;gap:8px;align-items:center}
+  .checks li::before{width:16px;text-align:center;font-weight:700}
+  .checks .ok::before{content:"✓";color:var(--ok)}.checks .no::before{content:"✗";color:var(--destructive)}.checks .wn::before{content:"!";color:var(--warning)}
+  .cmdline{display:flex;align-items:center;gap:10px;background:var(--card-elevated);border:1px solid var(--border);border-radius:.6rem;padding:8px 10px;margin:6px 0 14px}
+  .cmdline code{flex:1;font:13px var(--mono);color:var(--primary-strong)}
+  ol.howto{margin:0 0 6px;padding-left:20px;font-size:14px;line-height:1.6}
+
   .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--fg);color:var(--bg);
-    padding:10px 16px;border-radius:.6rem;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:20;max-width:90vw}
+    padding:10px 16px;border-radius:.6rem;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:40;max-width:90vw}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
   footer{margin-top:40px;color:var(--muted-fg);font-size:12px;text-align:center;line-height:1.5}
 
+  @media (max-width:900px){nav.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.conn .txt{display:none}}
   @media (max-width:820px){nav.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.lib,.builder{grid-template-columns:1fr}.detail{position:static}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -166,23 +257,19 @@
     <span class="tag">Mockup</span>
     <span class="grow"></span>
     <a class="gh-link" href="https://github.com/Simsen/MacAttribute" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
+    <div id="auth"></div>
   </header>
-  <p class="sub">A community library of macOS custom attributes for Microsoft Intune. Browse, build and copy scripts. Then deploy them to your tenant and see the results across your Macs.</p>
-  <div class="notice"><b>Design mockup.</b> All devices, results and tenant actions on this page are sample data. Nothing connects to Microsoft Graph and nothing leaves your browser.</div>
+  <p class="sub">A community library of macOS custom attributes for Microsoft Intune. Find or build an attribute, test it on your Mac, deploy it to groups, and see the results across your fleet.</p>
+  <div class="notice"><b>Design mockup.</b> The attribute library is real. The tenant, groups, devices and results are sample data. Nothing connects to Microsoft Graph and nothing leaves your browser.</div>
 
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-v="library" aria-selected="true"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span><div><div class="tt">Library</div><div class="ts" id="libn"></div></div></button>
-    <button role="tab" data-v="builder" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><div><div class="tt">Builder</div><div class="ts">Build from a template</div></div></button>
-    <button role="tab" data-v="fleet" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span><div><div class="tt">Fleet Explorer</div><div class="ts">Results across your Macs</div></div></button>
-    <button role="tab" data-v="packs" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.7 5 7.7-5"/><path d="m7.5 4.27 9 5.15"/></svg></span><div><div class="tt">Attribute Packs</div><div class="ts" id="packn"></div></div></button>
-  </nav>
+  <nav class="tabs" role="tablist" id="nav"></nav>
 
   <!-- LIBRARY -->
   <div class="view on" id="v-library">
     <div class="toolrow"><input id="q" type="search" placeholder="Search attributes, e.g. FileVault, Defender, battery…"></div>
     <div class="chips" id="cats"></div>
     <div class="lib">
-      <div class="list" id="list"></div>
+      <div><div id="bulk"></div><div class="list" id="list"></div></div>
       <div class="detail" id="detail"></div>
     </div>
   </div>
@@ -191,218 +278,534 @@
   <div class="view" id="v-builder">
     <div class="builder">
       <div class="panel">
-        <h2>Template</h2>
-        <div class="field"><label for="tpl">What do you want to collect?</label>
-          <select id="tpl">
-            <option value="appver">Application version</option>
-            <option value="appinst">Application installed</option>
-            <option value="pkg">Package receipt version</option>
-            <option value="plist">Plist preference value</option>
-            <option value="proc">Process running</option>
-            <option value="file">File or folder exists</option>
-          </select></div>
-        <div id="tplfields"></div>
-        <div class="field"><label>Execution context</label>
-          <div class="seg" id="ctx"><button class="on" data-c="system">System (root)</button><button data-c="user">Signed-in user</button></div></div>
-        <div class="hint" id="tplhint"></div>
+        <div class="seg big" id="bmode"><button class="on" data-m="tpl">Template</button><button data-m="jamf">Import or edit script</button></div>
+        <div id="m-tpl">
+          <div class="field"><label for="tpl">What do you want to collect?</label>
+            <select id="tpl">
+              <option value="appver">Application version</option>
+              <option value="appinst">Application installed</option>
+              <option value="pkg">Package receipt version</option>
+              <option value="plist">Plist preference value</option>
+              <option value="proc">Process running</option>
+              <option value="file">File or folder exists</option>
+            </select></div>
+          <div id="tplfields"></div>
+          <div class="field"><label>Execution context</label>
+            <div class="seg" id="ctx"><button class="on" data-c="system">System (root)</button><button data-c="user">Signed-in user</button></div></div>
+          <div class="hint" id="tplhint"></div>
+        </div>
+        <div id="m-jamf" style="display:none">
+          <div class="field"><label for="jamfin">Paste a Jamf extension attribute (XML export or script) or any shell script</label>
+            <textarea id="jamfin" rows="12" placeholder="<extensionAttribute>…</extensionAttribute>   or   #!/bin/bash …"></textarea></div>
+          <div class="toolrow"><button class="btn sm" id="jamfex">Load example</button><label class="btn sm">Open .xml / .sh file…<input type="file" id="jamffile" accept=".xml,.sh,.zsh,.txt" hidden></label></div>
+          <div class="hint">The import runs in your browser. It removes Jamf's &lt;result&gt; wrapper, maps the data type, and flags anything that won't work on Intune.</div>
+        </div>
       </div>
       <div>
-        <div class="code" style="margin-top:0"><div class="bar"><span id="bname">attribute.zsh</span><span style="display:flex;gap:6px"><span class="pill type" id="btype">string</span><button class="copy" id="bcopy">Copy</button></span></div><pre id="bout"></pre></div>
-        <div class="out"><span class="hint">Example output:</span><code id="bex"></code></div>
-        <div class="actions"><button class="btn" data-mock="Downloaded script and metadata.json">Download .zsh + metadata</button><button class="btn primary" data-mock="Would create a deviceCustomAttributeShellScript in Intune (mockup)">Deploy to Intune…</button></div>
+        <div class="field" style="margin-bottom:10px"><label for="bnm">Attribute name in Intune</label><input type="text" id="bnm"></div>
+        <div class="code" style="margin-top:0"><div class="bar"><span id="bname">attribute.zsh</span><span style="display:flex;gap:6px;align-items:center"><span class="pill type" id="btype">string</span><span class="pill" id="bctx">root</span><button class="copy" id="bcopy">Copy</button></span></div><pre id="bout"></pre></div>
+        <div class="out" id="bexrow"><span class="hint">Example output:</span><code id="bex"></code></div>
+        <ul class="changes" id="bchanges"></ul>
+        <div class="actions"><button class="btn" id="bdl">Download .zsh + metadata</button><button class="btn" id="btest">Test on this Mac…</button><button class="btn primary" id="bdeploy">Deploy to Intune…</button></div>
       </div>
     </div>
-  </div>
-
-  <!-- FLEET -->
-  <div class="view" id="v-fleet">
-    <div class="stats" id="stats"></div>
-    <div class="toolrow">
-      <select id="savedview"></select>
-      <input id="fq" type="search" placeholder="Filter devices…" style="flex:1;min-width:180px">
-      <button class="btn" id="csv">Export CSV</button>
-      <button class="btn" data-mock="Signed in to contoso.onmicrosoft.com (sample tenant)">Connect tenant</button>
-    </div>
-    <div class="tablewrap"><table><thead id="fhead"></thead><tbody id="fbody"></tbody></table></div>
-    <div class="legend"><span class="st good">Compliant</span><span class="st warn">Needs attention</span><span class="st bad">Non-compliant</span><span class="st none">No result / script failed</span><span>Last run times are relative to now.</span></div>
   </div>
 
   <!-- PACKS -->
   <div class="view" id="v-packs">
-    <div class="steps"><span>1 · Choose a pack</span><i>→</i><span>2 · Review scripts</span><i>→</i><span>3 · Pick a pilot group</span><i>→</i><span>4 · Confirm</span><i>→</i><span>5 · Monitor in Fleet Explorer</span></div>
+    <div class="steps"><span>1 · Choose a pack</span><i>→</i><span>2 · Review scripts</span><i>→</i><span>3 · Pick groups</span><i>→</i><span>4 · Confirm</span><i>→</i><span>5 · Monitor in Deployments and Fleet Explorer</span></div>
     <div class="cards" id="packlist"></div>
   </div>
+
+  <!-- DEPLOYMENTS -->
+  <div class="view" id="v-deploy"><div id="deploybody"></div></div>
+
+  <!-- FLEET -->
+  <div class="view" id="v-fleet"><div id="fleetbody"></div></div>
 
   <footer>MacAttribute.app is a design mockup. The scripts have not been production-tested, so review them before you deploy. Intune runs custom attribute scripts as root unless they are set to run in the user's context.</footer>
 </div>
 
 <div class="bottombar">Made by <a href="https://www.linkedin.com/in/simoneriksendk/" target="_blank" rel="noopener noreferrer">Simon Hartmann Eriksen</a> · <a href="https://www.simsenblog.dk/tools/" target="_blank" rel="noopener noreferrer">More free tools</a> · <a href="https://www.simsenblog.dk/" target="_blank" rel="noopener noreferrer">simsenblog.dk</a></div>
+<div class="scrim" id="scrim"><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
+
+<!-- Sample data that is easier to keep as plain text than inside JS strings -->
+<script type="text/plain" id="jamf-example"><?xml version="1.0" encoding="UTF-8"?>
+<extensionAttribute>
+  <displayName>Microsoft Edge Version</displayName>
+  <description>Edge version from the app bundle</description>
+  <dataType>string</dataType>
+  <scriptContentsMac>#!/bin/bash
+if [ -d "/Applications/Microsoft Edge.app" ]; then
+  v=$(defaults read "/Applications/Microsoft Edge.app/Contents/Info" CFBundleShortVersionString)
+  echo "&lt;result&gt;$v&lt;/result&gt;"
+else
+  echo "&lt;result&gt;Not installed&lt;/result&gt;"
+fi
+</scriptContentsMac>
+</extensionAttribute></script>
+<script type="text/plain" id="old-battery">#!/bin/zsh
+c=$(/usr/sbin/ioreg -r -c AppleSmartBattery -k CycleCount 2>/dev/null | /usr/bin/awk '/^ *"CycleCount" = / {print $NF; exit}')
+echo ${c:--1}</script>
 
 <script src="library.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ICON={
+ book:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+ wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+ pack:'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.7 5 7.7-5"/><path d="m7.5 4.27 9 5.15"/>',
+ cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m9 15 2 2 4-4"/>',
+ chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+ out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+ terminal:'<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+};
+const svg=k=>`<svg viewBox="0 0 24 24">${ICON[k]}</svg>`;
 
-/* ---------------- library data ---------------- */
-/* Loaded from library.js, generated from attributes/ and packs/ by scripts/build-library.mjs */
+/* ================= state ================= */
 const LIB=window.MACATTRIBUTE_LIBRARY||{attributes:[],packs:[]};
 const ATTRS=LIB.attributes.map(a=>({id:a.id,name:a.name,cat:a.category,type:a.dataType,ctx:a.executionContext,ver:a.version,
-  desc:a.description,out:a.exampleOutput,script:a.script,os:a.minimumOS,status:a.status,path:a.path,author:a.author}));
-const CATS=["All",...new Set(ATTRS.map(a=>a.cat))];
-let cat="All",sel=ATTRS[0]?.id;
-$("libn").textContent=ATTRS.length+" attributes";
+  desc:a.description,out:a.exampleOutput,script:a.script,os:a.minimumOS,status:a.status,path:a.path,author:a.author,
+  changelog:a.changelog||[{version:a.version,date:"",changes:"Initial release."}]}));
+const byId=id=>ATTRS.find(a=>a.id===id);
+const PACKS=LIB.packs.map(p=>({id:p.id,n:p.name,d:p.description,ids:p.attributes}));
+const GROUPS=["All Macs","Mac Pilot","IT Admin Macs","Developers – Mac","Finance – Mac","Shared & Kiosk Macs","Executives – Mac"];
+const S={signedIn:true,view:"library",cat:"All",sel:ATTRS[0]?.id,picked:new Set(),dsel:null,dtab:"results"};
 
-function renderLib(){
-  const q=$("q").value.toLowerCase();
-  $("cats").innerHTML=CATS.map(c=>`<button class="chip${c===cat?" on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
-  const rows=ATTRS.filter(a=>(cat==="All"||a.cat===cat)&&(!q||(a.name+a.desc+a.cat+a.id).toLowerCase().includes(q)));
-  if(rows.length&&!rows.some(a=>a.id===sel))sel=rows[0].id;
-  $("list").innerHTML=rows.map(a=>`<button class="item${a.id===sel?" sel":""}" data-id="${a.id}">
-    <div class="t">${esc(a.name)}<span class="grow"></span><span class="pill type">${a.type}</span></div>
-    <div class="d">${esc(a.desc)}</div></button>`).join("")||`<div class="hint">No attributes match.</div>`;
-  const a=ATTRS.find(x=>x.id===sel);
-  $("detail").innerHTML=!rows.length?`<div class="hint">Nothing selected.</div>`:`
-    <h3>${esc(a.name)}</h3>
-    <div class="meta"><span class="pill blue">${esc(a.cat)}</span><span class="pill type">${a.type}</span><span class="pill">${a.ctx==="user"?"User context":"Runs as root"}</span><span class="pill">v${a.ver}</span>${a.status!=="stable"?`<span class="pill" style="color:var(--warning);border-color:var(--warning)">${esc(a.status)}</span>`:""}</div>
-    <p>${esc(a.desc)}</p>
-    <dl class="kv"><dt>ID</dt><dd>${a.id}</dd><dt>Example output</dt><dd>${esc(a.out)}</dd><dt>Supported</dt><dd>macOS ${esc(a.os)}+</dd><dt>Source</dt><dd><a href="https://github.com/Simsen/MacAttribute/tree/main/${esc(a.path)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary-strong)">${esc(a.path)}/</a></dd></dl>
-    <div class="code"><div class="bar"><span>${esc(a.path)}/script.zsh</span><button class="copy" data-copy="${esc(a.script)}">Copy</button></div><pre>${esc(a.script)}</pre></div>
-    <div class="actions"><button class="btn" data-mock="Downloaded ${a.id}.zsh">Download</button><button class="btn" data-mock="Opened in Builder (mockup)">Customize</button><button class="btn primary" data-mock="Would deploy “${esc(a.name)}” to the selected group (mockup)">Deploy to Intune…</button></div>`;
-}
-$("q").addEventListener("input",renderLib);
-document.addEventListener("click",e=>{
-  const c=e.target.closest("[data-cat]");if(c){cat=c.dataset.cat;renderLib();}
-  const i=e.target.closest(".item[data-id]");if(i){sel=i.dataset.id;renderLib();}
+/* ================= sample devices ================= */
+function rnd(seed){let x=seed;return()=>((x=(x*16807)%2147483647)/2147483647);}
+const r=rnd(42),pick=a=>a[Math.floor(r()*a.length)];
+const MODELS=["MBA","MBP","MINI","IMAC","STUDIO"];
+const DEV=Array.from({length:24},(_,i)=>{
+  const model=pick(MODELS),laptop=model==="MBA"||model==="MBP",arch=r()<.88?"arm64":"x86_64",stale=r()<.08;
+  const user=pick(["anna","bo","carl","dina","emil","freja","gustav","hanna","ida","jonas","karin","lars"]);
+  const admins=r()<.7?0:r()<.7?1:2;
+  return {name:`${model}-${1001+i}`,user,laptop,stale,lastH:stale?72+Math.floor(r()*200):Math.floor(1+r()*20),
+    admins,adminNames:admins===0?"None":admins===1?user:user+", itadmin",
+    fv:r()<.9?"On":r()<.5?"Encrypting":"Off",fw:r()<.85?"On":"Off",sip:r()<.97?"Enabled":"Disabled",
+    psso:r()<.75?"Registered":r()<.5?"Pending":"Not registered",st:r()<.9?user:"None",mdm:r()<.85?"ADE":"User-approved",
+    arch,cyc:laptop?Math.floor(r()*900):-1,disk:Math.floor(15+r()*450),uptime:Math.floor(r()*r()*40),
+    def:r()<.08?"Not installed":pick(["101.25092.0004","101.25092.0004","101.25082.0003"]),cp:pick(["5.2610.0","5.2610.0","5.2609.0"]),
+    os:pick(["27.2.1","27.2.1","27.1","26.7.2"]),rosetta:arch==="arm64"?(r()<.3?"Installed":"Not installed"):"Not applicable",brew:r()<.25?"Installed":"Not installed"};
 });
+const ago=h=>h<24?h+"h ago":Math.floor(h/24)+"d ago";
+/* attribute id -> how a device reports it */
+const VALUE={
+  "security-filevault":d=>d.fv,"security-local-admins":d=>d.adminNames,"security-local-admin-count":d=>d.admins,"security-firewall":d=>d.fw,
+  "security-sip":d=>d.sip,"identity-psso":d=>d.psso,"identity-securetoken":d=>d.st,"hardware-battery-cycles":d=>d.cyc,"hardware-arch":d=>d.arch,
+  "hardware-free-disk":d=>d.disk,"apps-defender":d=>d.def,"apps-company-portal":d=>d.cp,"os-version":d=>d.os,"os-uptime-days":d=>d.uptime,
+  "mdm-enrollment":d=>d.mdm,"dev-rosetta":d=>d.rosetta,"dev-homebrew":d=>d.brew,
+};
+function grade(id,v){
+  const G={"security-filevault":{On:"good",Encrypting:"warn",Off:"bad"},"security-firewall":{On:"good",Off:"bad"},"security-sip":{Enabled:"good",Disabled:"bad"},
+    "identity-psso":{Registered:"good",Pending:"warn","Not registered":"bad"},"identity-securetoken":{None:"bad"},"apps-defender":{"Not installed":"bad"},
+    "mdm-enrollment":{ADE:"good","User-approved":"warn"}};
+  if(G[id])return G[id][v]||(id==="identity-securetoken"||id==="apps-defender"?"good":"");
+  if(id==="security-local-admin-count")return v===0?"good":v===1?"warn":"bad";
+  if(id==="security-local-admins")return v==="None"?"good":v.includes(",")?"bad":"warn";
+  if(id==="hardware-battery-cycles")return v<0?"":v>800?"bad":v>600?"warn":"";
+  if(id==="hardware-free-disk")return v<25?"bad":v<50?"warn":"";
+  if(id==="os-uptime-days")return v>21?"bad":v>10?"warn":"";
+  if(id==="os-version")return String(v).startsWith("26")?"warn":"";
+  return "";
+}
 
-/* ---------------- builder ---------------- */
+/* ================= tenant (sample) ================= */
+/* Two deployed attributes run older versions, so version management and the update flow have something to show */
+const OLD={
+  "security-filevault":{ver:"1.0.0",script:byId("security-filevault")?.script.replace("fv=$(","status=$(").replace('case "$fv"','case "$status"'),
+    fail:"security-filevault.zsh:3: read-only variable: status"},
+  "hardware-battery-cycles":{ver:"1.0.0",script:$("old-battery").textContent},
+};
+let DEPLOYED=[
+  {id:"security-filevault",groups:["All Macs"],excl:["Shared & Kiosk Macs"],modified:"2026-11-12"},
+  {id:"security-local-admins",groups:["All Macs"],excl:[],modified:"2026-11-12"},
+  {id:"identity-psso",groups:["Mac Pilot"],excl:[],modified:"2026-11-20"},
+  {id:"hardware-battery-cycles",groups:["All Macs"],excl:[],modified:"2026-10-30"},
+  {id:"apps-defender",groups:["All Macs"],excl:[],modified:"2026-11-02"},
+].map(d=>{const a=byId(d.id),o=OLD[d.id];return {...d,ver:o?o.ver:a.ver,script:o?o.script:a.script,prefix:"MacAttribute – "};});
+const depOf=id=>DEPLOYED.find(d=>d.id===id);
+function results(dep){
+  const a=byId(dep.id)||dep.custom,broken=OLD[dep.id]?.fail&&dep.ver===OLD[dep.id].ver;
+  const scope=dep.groups.includes("Mac Pilot")&&!dep.groups.includes("All Macs")?DEV.filter((_,i)=>i%3===0):DEV;
+  return scope.map(d=>{
+    if(d.stale)return {d,state:"pending",value:"",note:"Not run yet"};
+    if(broken)return {d,state:"failed",value:"",note:OLD[dep.id].fail};
+    let v=VALUE[dep.id]?VALUE[dep.id](d):a.out;
+    if(dep.id==="hardware-battery-cycles"&&dep.ver==="1.0.0"&&v<0)v=0; /* the 1.0.0 bug: desktops report 0 */
+    if(dep.id==="identity-psso"&&d.name.endsWith("7"))return {d,state:"failed",value:"",note:"Script ran as root; app-sso needs the user context"};
+    return {d,state:"success",value:v,note:""};
+  });
+}
+const tally=rs=>({ok:rs.filter(x=>x.state==="success").length,fail:rs.filter(x=>x.state==="failed").length,pend:rs.filter(x=>x.state==="pending").length,n:rs.length});
+const cmpVer=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]-y[i];}return 0;};
+const hasUpdate=dep=>{const a=byId(dep.id);return a&&cmpVer(a.ver,dep.ver)>0;};
+
+/* ================= nav + auth ================= */
+const NAV=[["library","book","Library",()=>ATTRS.length+" attributes"],["builder","wrench","Builder",()=>"Templates & Jamf import"],
+  ["packs","pack","Attribute Packs",()=>PACKS.length+" curated sets"],["deploy","cloud","Deployments",()=>S.signedIn?DEPLOYED.length+" in your tenant":"Sign in to Intune"],
+  ["fleet","chart","Fleet Explorer",()=>S.signedIn?DEV.length+" Macs":"Sign in to Intune"]];
+function renderNav(){
+  $("nav").innerHTML=NAV.map(([v,ic,t,s])=>`<button role="tab" data-v="${v}" aria-selected="${S.view===v}"><span class="ic">${svg(ic)}</span><div><div class="tt">${t}</div><div class="ts">${esc(s())}</div></div></button>`).join("");
+}
+function go(v){S.view=v;renderNav();document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+  history.replaceState(null,"","#"+v);if(v==="deploy")renderDeploy();if(v==="fleet")renderFleet();}
+function renderAuth(){
+  $("auth").innerHTML=S.signedIn
+    ?`<div class="conn"><span class="dot"></span><div class="txt"><div class="l1">Connected to Intune</div><div class="l2">admin@contoso.onmicrosoft.com · sample</div></div><button class="iconbtn" id="signout" title="Sign out" aria-label="Sign out">${svg("out")}</button></div>`
+    :`<button class="btn primary" id="signin">Sign in to Intune</button>`;
+}
+function setSignedIn(v){S.signedIn=v;renderAuth();renderNav();if(S.view==="deploy")renderDeploy();if(S.view==="fleet")renderFleet();
+  toast(v?"Signed in with delegated Graph permissions (sample tenant)":"Signed out");}
+function needSignIn(what){return `<div class="empty"><div class="big">Sign in to see ${what}</div><p>MacAttribute uses delegated Microsoft Graph permissions. Your tenant data stays in your browser and is never sent to a MacAttribute server.</p><button class="btn primary" data-act="signin">Sign in to Intune</button></div>`;}
+
+/* ================= library ================= */
+const CATS=["All",...new Set(ATTRS.map(a=>a.cat))];
+function libRows(){const q=$("q").value.toLowerCase();
+  return ATTRS.filter(a=>(S.cat==="All"||a.cat===S.cat)&&(!q||(a.name+a.desc+a.cat+a.id).toLowerCase().includes(q)));}
+function renderLib(){
+  $("cats").innerHTML=CATS.map(c=>`<button class="chip${c===S.cat?" on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  const rows=libRows();
+  if(rows.length&&!rows.some(a=>a.id===S.sel))S.sel=rows[0].id;
+  const n=S.picked.size;
+  $("bulk").innerHTML=n?`<div class="bulk"><b>${n} selected</b><button class="linkbtn" data-act="pickall">Select all ${rows.length} shown</button><button class="linkbtn" data-act="pickclear">Clear</button><span class="grow"></span>
+    <button class="btn sm" data-act="bulkdl">Export bundle</button><button class="btn sm primary" data-act="bulkdeploy">Deploy ${n}…</button></div>`:"";
+  $("list").innerHTML=rows.map(a=>{const dep=depOf(a.id);return `<div class="item${a.id===S.sel?" sel":""}" data-id="${a.id}">
+    <input type="checkbox" data-pick="${a.id}" ${S.picked.has(a.id)?"checked":""} aria-label="Select ${esc(a.name)}">
+    <div class="body"><div class="t">${esc(a.name)}<span class="grow"></span>${S.signedIn&&dep?`<span class="pill ${hasUpdate(dep)?"warn":"good"}">${hasUpdate(dep)?"Update":"Deployed"}</span>`:""}<span class="pill type">${a.type}</span></div>
+    <div class="d">${esc(a.desc)}</div></div></div>`;}).join("")||`<div class="hint">No attributes match.</div>`;
+  const a=byId(S.sel);
+  if(!rows.length||!a){$("detail").innerHTML=`<div class="hint">Nothing selected.</div>`;return;}
+  const dep=S.signedIn&&depOf(a.id);
+  $("detail").innerHTML=`
+    <h3>${esc(a.name)}</h3>
+    <div class="meta"><span class="pill blue">${esc(a.cat)}</span><span class="pill type">${a.type}</span><span class="pill">${a.ctx==="user"?"User context":"Runs as root"}</span><span class="pill">v${a.ver}</span>${a.status!=="stable"?`<span class="pill warn">${esc(a.status)}</span>`:""}
+      ${dep?`<span class="pill ${hasUpdate(dep)?"warn":"good"}">${hasUpdate(dep)?`Tenant runs v${dep.ver}`:"Deployed"}</span>`:""}</div>
+    <p>${esc(a.desc)}</p>
+    <dl class="kv"><dt>ID</dt><dd>${a.id}</dd><dt>Example output</dt><dd>${esc(a.out)}</dd><dt>Supported</dt><dd>macOS ${esc(a.os)}+</dd><dt>Source</dt><dd><a href="https://github.com/Simsen/MacAttribute/tree/main/${esc(a.path)}" target="_blank" rel="noopener noreferrer">${esc(a.path)}/</a></dd></dl>
+    <div class="code"><div class="bar"><span>${esc(a.path)}/script.zsh</span><button class="copy" data-copy="${esc(a.script)}">Copy</button></div><pre>${esc(a.script)}</pre></div>
+    <div class="actions"><button class="btn" data-act="dl" data-id="${a.id}">Download</button><button class="btn" data-act="test" data-id="${a.id}">Test on this Mac…</button><button class="btn" data-act="customize" data-id="${a.id}">Customize</button>
+      <button class="btn primary" data-act="deploy1" data-id="${a.id}">${dep?(hasUpdate(dep)?`Update to v${a.ver}…`:"Redeploy…"):"Deploy to Intune…"}</button></div>
+    <section style="margin-top:18px"><h2>Version history</h2><ul class="versions">${a.changelog.map(c=>`<li><b>v${esc(c.version)}</b> <span>${esc(c.date)}</span><br>${esc(c.changes)}</li>`).join("")}</ul></section>`;
+}
+
+/* ================= builder ================= */
 const TPL={
- appver:{type:"string",name:"app-version",hint:"Reads CFBundleShortVersionString from the app bundle and returns Not installed when the app is missing.",
+ appver:{type:"string",name:"app-version",label:"Microsoft Edge Version",hint:"Reads CFBundleShortVersionString from the app bundle and returns Not installed when the app is missing.",
   fields:[["path","App path","/Applications/Microsoft Edge.app"]],ex:"131.0.2903.70",
-  gen:f=>`APP=${q(f.path)}
-if [[ -d "$APP" ]]; then
-  /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist" 2>/dev/null || echo "Unknown"
-else
-  echo "Not installed"
-fi`},
- appinst:{type:"string",name:"app-installed",hint:"A simple Installed / Not installed value, handy for dynamic group rules.",
+  gen:f=>`APP=${q(f.path)}\nif [[ -d "$APP" ]]; then\n  /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist" 2>/dev/null || echo "Unknown"\nelse\n  echo "Not installed"\nfi`},
+ appinst:{type:"string",name:"app-installed",label:"Microsoft Edge Installed",hint:"A simple Installed / Not installed value, handy for dynamic group rules.",
   fields:[["path","App path","/Applications/Microsoft Edge.app"]],ex:"Installed",
   gen:f=>`[[ -d ${q(f.path)} ]] && echo "Installed" || echo "Not installed"`},
- pkg:{type:"string",name:"pkg-receipt",hint:"Queries the installer receipt database. Use this for agents and frameworks that aren't .app bundles.",
+ pkg:{type:"string",name:"pkg-receipt",label:"Defender Package Version",hint:"Queries the installer receipt database. Use this for agents and frameworks that aren't .app bundles.",
   fields:[["pkgid","Package identifier","com.microsoft.wdav"]],ex:"101.25092.0004",
-  gen:f=>`v=$(/usr/sbin/pkgutil --pkg-info ${q(f.pkgid)} 2>/dev/null | /usr/bin/awk '/^version:/ {print $2}')
-echo \${v:-Not installed}`},
- plist:{type:"string",name:"plist-value",hint:"Reads a single key from a managed or local preference domain.",
+  gen:f=>`v=$(/usr/sbin/pkgutil --pkg-info ${q(f.pkgid)} 2>/dev/null | /usr/bin/awk '/^version:/ {print $2}')\necho \${v:-Not installed}`},
+ plist:{type:"string",name:"plist-value",label:"MAU Update Channel",hint:"Reads a single key from a managed or local preference domain.",
   fields:[["domain","Domain or plist path","/Library/Managed Preferences/com.microsoft.autoupdate2"],["key","Key","ChannelName"]],ex:"Current",
-  gen:f=>`v=$(/usr/bin/defaults read ${q(f.domain)} ${q(f.key)} 2>/dev/null)
-echo \${v:-Not set}`},
- proc:{type:"string",name:"process-running",hint:"Uses pgrep with an exact match on the process name.",
+  gen:f=>`v=$(/usr/bin/defaults read ${q(f.domain)} ${q(f.key)} 2>/dev/null)\necho \${v:-Not set}`},
+ proc:{type:"string",name:"process-running",label:"Defender Daemon Running",hint:"Uses pgrep with an exact match on the process name.",
   fields:[["proc","Process name","wdavdaemon"]],ex:"Running",
   gen:f=>`/usr/bin/pgrep -x ${q(f.proc)} >/dev/null && echo "Running" || echo "Not running"`},
- file:{type:"string",name:"path-exists",hint:"Checks for a file or folder at a fixed path.",
+ file:{type:"string",name:"path-exists",label:"MAU Folder Present",hint:"Checks for a file or folder at a fixed path.",
   fields:[["fpath","Path","/Library/Application Support/Microsoft/MAU2.0"]],ex:"Present",
   gen:f=>`[[ -e ${q(f.fpath)} ]] && echo "Present" || echo "Missing"`},
 };
 /* Shell-quote user input so a path like  it's"$(rm -rf)  can never break out */
 function q(s){return "'"+String(s).replace(/'/g,"'\\''")+"'";}
-let ctxSel="system";
+const B={mode:"tpl",ctx:"system",type:"string",script:"",ex:"",file:"attribute.zsh",changes:[],nameTouched:false};
 function renderFields(){
   const t=TPL[$("tpl").value];
   $("tplfields").innerHTML=t.fields.map(([k,l,v])=>`<div class="field"><label for="f-${k}">${l}</label><input type="text" id="f-${k}" data-f="${k}" value="${esc(v)}"></div>`).join("");
   $("tplhint").textContent=t.hint+" User input is shell-quoted automatically.";
+  if(!B.nameTouched)$("bnm").value=t.label;
   gen();
 }
 function gen(){
-  const t=TPL[$("tpl").value],f={};
-  document.querySelectorAll("[data-f]").forEach(i=>f[i.dataset.f]=i.value);
-  const src=`#!/bin/zsh
-# Generated by MacAttribute Builder — template: ${t.name}
-# Execution context: ${ctxSel==="user"?"signed-in user":"system (root)"} · Return type: ${t.type}
-${t.gen(f)}`;
-  $("bout").textContent=src;$("bname").textContent=t.name+".zsh";$("btype").textContent=t.type;$("bex").textContent=t.ex;
+  if(B.mode==="tpl"){
+    const t=TPL[$("tpl").value],f={};
+    document.querySelectorAll("[data-f]").forEach(i=>f[i.dataset.f]=i.value);
+    B.script=`#!/bin/zsh\n# Generated by MacAttribute Builder — template: ${t.name}\n# Execution context: ${B.ctx==="user"?"signed-in user":"system (root)"} · Return type: ${t.type}\n${t.gen(f)}`;
+    B.type=t.type;B.ex=t.ex;B.file=t.name+".zsh";B.changes=[];
+  }else jamfConvert();
+  $("bout").textContent=B.script||"# Paste a Jamf extension attribute on the left";
+  $("bname").textContent=B.file;$("btype").textContent=B.type;$("bctx").textContent=B.ctx==="user"?"user":"root";
+  $("bex").textContent=B.ex;$("bexrow").style.display=B.ex?"":"none";
+  $("bchanges").innerHTML=B.changes.map(([k,t])=>`<li class="${k}">${esc(t)}</li>`).join("");
+  ["bdl","btest","bdeploy"].forEach(id=>$(id).disabled=!B.script);
 }
-$("tpl").addEventListener("change",renderFields);
-$("tplfields").addEventListener("input",gen);
-$("ctx").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ctxSel=b.dataset.c;
-  [...$("ctx").children].forEach(x=>x.classList.toggle("on",x===b));gen();});
-$("bcopy").addEventListener("click",e=>copyText($("bout").textContent,e.target));
+/* ---- Jamf extension attribute import ---- */
+function jamfConvert(){
+  const raw=$("jamfin").value.trim();B.changes=[];B.ex="";
+  if(!raw){B.script="";return;}
+  let script=raw,name="",type="string";
+  if(/^<\?xml|<extensionAttribute|<computer_extension_attribute/.test(raw)){
+    const doc=new DOMParser().parseFromString(raw,"application/xml");
+    if(doc.querySelector("parsererror")){B.script="";B.changes=[["warn","Could not parse the XML. Paste the script instead."]];return;}
+    const t=s=>doc.querySelector(s)?.textContent.trim()||"";
+    name=t("displayName")||t("name");
+    script=t("scriptContentsMac")||t("input_type > script")||t("script");
+    const jt=(t("dataType")||t("data_type")).toLowerCase();
+    type=jt.startsWith("int")?"integer":jt.startsWith("date")?"date":"string";
+    B.changes.push(["fix",`Read Jamf XML export: “${name||"unnamed"}”, data type ${jt||"string"} → Intune ${type}`]);
+    if(!script){B.script="";B.changes.push(["warn","No Mac script found in the XML. Popup-menu and directory-service EAs can't be converted."]);return;}
+  }
+  const n=(script.match(/<\/?result>/g)||[]).length;
+  script=script.replace(/<\/?result>/g,"");
+  if(n)B.changes.push(["fix",`Removed ${n} <result> tag${n>1?"s":""}. Intune uses the script's standard output as the value.`]);
+  if(!/^#!/.test(script)){script="#!/bin/zsh\n"+script;B.changes.push(["fix","Added #!/bin/zsh shebang"]);}
+  if(/\/usr\/local\/jamf\/bin\/jamf|\bjamf\s+(recon|policy)/.test(script))B.changes.push(["warn","Calls the jamf binary, which won't exist on Intune-managed Macs"]);
+  if(/\/Library\/Application Support\/JAMF/i.test(script))B.changes.push(["warn","Reads Jamf-specific paths that won't exist after migration"]);
+  if(/\$[3-9]\b/.test(script))B.changes.push(["warn","Uses Jamf script parameters ($3+). Intune doesn't pass parameters, so hard-code the values."]);
+  if(type==="date")B.changes.push(["warn","Jamf dates use “YYYY-MM-DD hh:mm:ss”. Intune expects ISO 8601. Use: date -u +%Y-%m-%dT%H:%M:%SZ"]);
+  if(/(^|[^/\w])(defaults|awk|grep|sed|cut)\s/m.test(script))B.changes.push(["warn","Uses binaries without absolute paths (e.g. defaults instead of /usr/bin/defaults). It will work, but absolute paths are safer under root."]);
+  B.script=script;B.type=type;B.file=(name?name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""):"jamf-import")+".zsh";
+  if(name&&!B.nameTouched)$("bnm").value=name;
+}
+function builderAttr(){
+  const nm=$("bnm").value.trim()||"Custom attribute";
+  return {id:"custom-"+nm.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),name:nm,cat:"Custom",type:B.type,ctx:B.ctx,ver:"1.0.0",
+    desc:B.mode==="jamf"?"Imported from a Jamf extension attribute":"Built from the "+TPL[$("tpl").value].name+" template",out:B.ex||"",script:B.script,status:"preview",custom:true};
+}
 
-/* ---------------- fleet (sample data) ---------------- */
-const VIEWS={
- "Security Overview":["admins","fv","fw","sip"],
- "Identity Overview":["psso","st","mdm"],
- "Hardware Lifecycle":["arch","cyc","disk","uptime"],
- "Application Readiness":["def","cp","os"],
-};
-const COLS={admins:["Local admins","num"],fv:["FileVault"],fw:["Firewall"],sip:["SIP"],psso:["Platform SSO"],st:["Secure Token"],
-  mdm:["Enrollment"],arch:["Arch"],cyc:["Battery cycles","num"],disk:["Free GB","num"],uptime:["Days up","num"],def:["Defender"],cp:["Company Portal"],os:["macOS"]};
-function rnd(seed){let x=seed;return()=>((x=(x*16807)%2147483647)/2147483647);}
-const r=rnd(42),pick=a=>a[Math.floor(r()*a.length)];
-const MODELS=["MBA","MBP","MINI","IMAC","STUDIO"];
-const DEV=Array.from({length:24},(_,i)=>{
-  const arch=r()<.88?"arm64":"x86_64",laptop=r()<.8,stale=r()<.08;
-  return {name:`${pick(MODELS)}-${String(1001+i)}`,user:pick(["anna","bo","carl","dina","emil","freja","gustav","hanna","ida","jonas","karin","lars"]),
-    last:stale?Math.floor(3+r()*9)+"d":Math.floor(1+r()*20)+"h",stale,
-    admins:r()<.7?0:r()<.7?1:2+Math.floor(r()*2),fv:r()<.9?"On":r()<.5?"Encrypting":"Off",fw:r()<.85?"On":"Off",sip:r()<.97?"Enabled":"Disabled",
-    psso:r()<.75?"Registered":r()<.5?"Pending":"Not registered",st:r()<.9?"Yes":"No",mdm:r()<.85?"ADE":"User-approved",
-    arch,cyc:laptop?Math.floor(r()*900):-1,disk:Math.floor(15+r()*450),uptime:Math.floor(r()*r()*40),
-    def:r()<.08?"Not installed":pick(["101.25092.0004","101.25092.0004","101.25082.0003"]),cp:pick(["5.2610.0","5.2610.0","5.2609.0"]),os:pick(["27.2.1","27.2.1","27.1","26.7.2"])};
-});
-function grade(k,v){
-  const G={fv:{On:"good",Encrypting:"warn",Off:"bad"},fw:{On:"good",Off:"bad"},sip:{Enabled:"good",Disabled:"bad"},
-    psso:{Registered:"good",Pending:"warn","Not registered":"bad"},st:{Yes:"good",No:"bad"},def:{"Not installed":"bad"}};
-  if(G[k])return G[k][v]||"good";
-  if(k==="admins")return v===0?"good":v===1?"warn":"bad";
-  if(k==="cyc")return v<0?"":v>800?"bad":v>600?"warn":"";
-  if(k==="disk")return v<25?"bad":v<50?"warn":"";
-  if(k==="uptime")return v>21?"bad":v>10?"warn":"";
-  if(k==="os")return v.startsWith("26")?"warn":"";
-  return "";
+/* ================= packs ================= */
+function renderPacks(){
+  $("packlist").innerHTML=PACKS.map(p=>{const dn=p.ids.filter(i=>S.signedIn&&depOf(i)).length;return `<div class="card"><h3>${esc(p.n)}<span class="grow"></span><span class="pill blue">${p.ids.length} attributes</span></h3>
+  <p>${esc(p.d)}</p><ul>${p.ids.map(i=>`<li>${esc(byId(i)?.name)}${S.signedIn&&depOf(i)?` <span class="pill good">deployed</span>`:""}</li>`).join("")}</ul>
+  <div class="actions"><button class="btn" data-act="packreview" data-p="${p.id}">Review scripts</button><button class="btn" data-act="packdl" data-p="${p.id}">Export</button>
+  <button class="btn primary" data-act="packdeploy" data-p="${p.id}">${dn===p.ids.length?"Redeploy…":"Deploy pack…"}</button></div></div>`;}).join("");
 }
-let sortK=null,sortDir=1;
-Object.keys(VIEWS).forEach(v=>$("savedview").insertAdjacentHTML("beforeend",`<option>${v}</option>`));
+
+/* ================= deployments ================= */
+function renderDeploy(){
+  if(!S.signedIn){$("deploybody").innerHTML=needSignIn("the attributes deployed in your tenant");return;}
+  const all=DEPLOYED.map(d=>({dep:d,a:byId(d.id)||d.custom,t:tally(results(d))}));
+  const tot=all.reduce((s,x)=>({ok:s.ok+x.t.ok,n:s.n+x.t.n,fail:s.fail+x.t.fail}),{ok:0,n:0,fail:0});
+  const upd=DEPLOYED.filter(hasUpdate).length;
+  const groups=new Set(DEPLOYED.flatMap(d=>d.groups));
+  if(!S.dsel||!depOf(S.dsel))S.dsel=DEPLOYED[0]?.id;
+  $("deploybody").innerHTML=`
+  <div class="stats">
+    <div class="stat"><div class="k">Deployed attributes</div><div class="v">${DEPLOYED.length}</div><div class="s">deviceCustomAttributeShellScript</div></div>
+    <div class="stat"><div class="k">Assigned groups</div><div class="v">${groups.size}</div><div class="s">${esc([...groups].join(", "))}</div></div>
+    <div class="stat"><div class="k">Success rate</div><div class="v">${tot.n?Math.round(tot.ok/tot.n*100):0}%</div><div class="s">${tot.fail} failed device runs</div></div>
+    <div class="stat"><div class="k">Updates available</div><div class="v" style="${upd?"color:var(--warning)":""}">${upd}</div><div class="s">newer version in the library</div></div>
+  </div>
+  <div class="toolrow"><span class="hint">Click a row to see device results, assignments and version.</span><span class="grow"></span>
+    ${upd?`<button class="btn" data-act="updall">Update all (${upd})</button>`:""}<button class="btn" data-act="depexport">Export JSON</button><button class="btn" data-act="gotolib">Add from library</button></div>
+  <div class="tablewrap"><table><thead><tr><th>Attribute</th><th>Type</th><th>Runs as</th><th>Version</th><th>Assignments</th><th>Device results</th><th>Modified</th></tr></thead><tbody>
+  ${all.map(({dep,a,t})=>`<tr class="click${dep.id===S.dsel?" sel":""}" data-dsel="${dep.id}">
+    <td><b>${esc(dep.prefix+a.name)}</b></td><td class="mono">${a.type}</td><td>${a.ctx==="user"?"User":"Root"}</td>
+    <td class="mono">v${dep.ver} ${hasUpdate(dep)?`<span class="pill warn">→ v${byId(dep.id).ver}</span>`:dep.custom?`<span class="pill">custom</span>`:`<span class="pill good">latest</span>`}</td>
+    <td class="wraptext"><div class="gchips">${dep.groups.map(g=>`<span class="gchip">${esc(g)}</span>`).join("")}${dep.excl.map(g=>`<span class="gchip ex">− ${esc(g)}</span>`).join("")}</div></td>
+    <td>${rbar(t)}</td><td>${dep.modified}</td></tr>`).join("")}
+  </tbody></table></div>
+  <div id="ddetail"></div>`;
+  renderDDetail();
+}
+function rbar(t){const p=x=>t.n?x/t.n*100:0;
+  return `<div class="rbar"><i style="width:${p(t.ok)}%;background:var(--ok)"></i><i style="width:${p(t.fail)}%;background:var(--destructive)"></i><i style="width:${p(t.pend)}%;background:var(--border-strong)"></i></div>
+  <div class="rtxt">${t.ok} ok · ${t.fail} failed · ${t.pend} pending</div>`;}
+function renderDDetail(){
+  const dep=depOf(S.dsel);if(!dep){$("ddetail").innerHTML="";return;}
+  const a=byId(dep.id)||dep.custom,rs=results(dep),up=hasUpdate(dep);
+  let body="";
+  if(S.dtab==="results"){
+    body=`<div class="toolrow"><input type="search" id="rq" placeholder="Filter devices or values…" style="flex:1;min-width:180px" value="${esc(S.rq||"")}">
+      <select id="rstate"><option value="">All states</option><option value="success">Success</option><option value="failed">Failed</option><option value="pending">Pending</option></select>
+      <button class="btn" data-act="rcsv">Export CSV</button></div>
+      <div class="tablewrap"><table><thead><tr><th>Device</th><th>User</th><th>State</th><th>Value</th><th>Last run</th></tr></thead><tbody id="rbody"></tbody></table></div>`;
+  }else if(S.dtab==="assign"){
+    body=`<p class="hint" style="margin:0 0 10px">Changes are saved to the attribute's assignments in Intune. Excluded groups win over included groups.</p>
+      <div class="flabel" style="margin-bottom:6px">Include</div><div class="chips" id="ainc">${GROUPS.map(g=>`<button class="chip${dep.groups.includes(g)?" on":""}" data-ainc="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+      <div class="flabel" style="margin-bottom:6px">Exclude</div><div class="chips" id="aexc">${GROUPS.filter(g=>g!=="All Macs").map(g=>`<button class="chip ex${dep.excl.includes(g)?" on":""}" data-aexc="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+      <div class="actions"><button class="btn primary" data-act="saveassign">Save assignments</button></div>`;
+  }else{
+    body=up?`<p class="hint" style="margin:0 0 10px">Your tenant runs <b>v${dep.ver}</b>. The library has <b>v${a.ver}</b>: ${esc(a.changelog[0].changes)}</p>
+      <div class="code"><div class="bar"><span>v${dep.ver} (tenant) → v${a.ver} (library)</span></div><div class="diff">${diffLines(dep.script,a.script)}</div></div>
+      <div class="actions"><button class="btn primary" data-act="upd1">Update to v${a.ver}</button><button class="btn" data-act="test" data-id="${a.id}">Test v${a.ver} on this Mac…</button></div>`
+     :`<p class="hint" style="margin:0 0 10px">${dep.custom?"Custom attribute, not tracked in the library.":`The tenant runs the latest library version (v${dep.ver}).`}</p>
+      <div class="code"><div class="bar"><span>Deployed script · v${dep.ver}</span><button class="copy" data-copy="${esc(dep.script)}">Copy</button></div><pre>${esc(dep.script)}</pre></div>`;
+  }
+  $("ddetail").innerHTML=`<div class="dpanel">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3>${esc(dep.prefix+a.name)}</h3><span class="pill type">${a.type}</span><span class="pill">${a.ctx==="user"?"User context":"Runs as root"}</span>
+      <span class="grow"></span><button class="btn sm danger" data-act="remove">Remove from Intune</button></div>
+    <div class="subtabs"><button data-dtab="results" class="${S.dtab==="results"?"on":""}">Device results</button><button data-dtab="assign" class="${S.dtab==="assign"?"on":""}">Assignments</button>
+      <button data-dtab="version" class="${S.dtab==="version"?"on":""}">Version${up?` <span class="pill warn">update</span>`:""}</button></div>${body}</div>`;
+  if(S.dtab==="results"){$("rstate").value=S.rstate||"";renderResults();}
+}
+function resultRows(){const dep=depOf(S.dsel),q=(S.rq||"").toLowerCase();
+  return results(dep).filter(x=>(!S.rstate||x.state===S.rstate)&&(!q||(x.d.name+" "+x.d.user+" "+x.value+" "+x.note).toLowerCase().includes(q)));}
+function renderResults(){
+  const dep=depOf(S.dsel);
+  $("rbody").innerHTML=resultRows().map(x=>{
+    const g=x.state==="success"?grade(dep.id,x.value):"";
+    const v=x.state==="success"?(dep.id==="hardware-battery-cycles"&&x.value<0?"-1 (no battery)":x.value):"";
+    return `<tr><td class="dev">${x.d.name}</td><td>${x.d.user}</td>
+    <td><span class="st ${x.state==="success"?"good":x.state==="failed"?"bad":"none"}">${x.state[0].toUpperCase()+x.state.slice(1)}</span></td>
+    <td class="${x.state==="success"?"mono":"wraptext"}">${x.state==="success"?(g?`<span class="st ${g}">${esc(v)}</span>`:esc(v)):`<span class="hint">${esc(x.note)}</span>`}</td>
+    <td>${x.state==="pending"?"—":ago(x.d.lastH)}</td></tr>`;}).join("")||`<tr><td colspan="5" class="hint">No devices match.</td></tr>`;
+}
+/* line diff (LCS) for version comparison */
+function diffLines(a,b){
+  const A=a.split("\n"),Bv=b.split("\n"),m=A.length,n=Bv.length,L=Array.from({length:m+1},()=>new Int16Array(n+1));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)L[i][j]=A[i]===Bv[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const out=[];let i=0,j=0;
+  while(i<m&&j<n){if(A[i]===Bv[j]){out.push(["same",A[i]]);i++;j++;}else if(L[i+1][j]>=L[i][j+1])out.push(["del",A[i++]]);else out.push(["add",Bv[j++]]);}
+  while(i<m)out.push(["del",A[i++]]);while(j<n)out.push(["add",Bv[j++]]);
+  return out.map(([k,t])=>`<div class="${k}">${esc(t)||" "}</div>`).join("");
+}
+
+/* ================= fleet explorer ================= */
+const BUILTIN_VIEWS={
+ "Security Overview":["security-local-admin-count","security-filevault","security-firewall","security-sip"],
+ "Identity Overview":["identity-psso","identity-securetoken","mdm-enrollment"],
+ "Hardware Lifecycle":["hardware-arch","hardware-battery-cycles","hardware-free-disk","os-uptime-days"],
+ "Application Readiness":["apps-defender","apps-company-portal","os-version"],
+};
+const SHORT={"security-local-admin-count":"Admins","security-local-admins":"Admin users","security-filevault":"FileVault","security-firewall":"Firewall","security-sip":"SIP",
+ "identity-psso":"Platform SSO","identity-securetoken":"Secure Token","mdm-enrollment":"Enrollment","hardware-arch":"Arch","hardware-battery-cycles":"Battery cycles",
+ "hardware-free-disk":"Free GB","os-uptime-days":"Days up","apps-defender":"Defender","apps-company-portal":"Company Portal","os-version":"macOS",
+ "dev-rosetta":"Rosetta","dev-homebrew":"Homebrew","certs-expiry":"Cert expiry"};
+const NUMERIC=new Set(ATTRS.filter(a=>a.type==="integer").map(a=>a.id));
+const F={view:"Security Overview",fq:"",sortK:null,sortDir:1,editing:false,draft:[]};
+const loadViews=()=>{try{return JSON.parse(localStorage.getItem("macattribute.views")||"{}");}catch(e){return {};}};
+const saveViews=v=>localStorage.setItem("macattribute.views",JSON.stringify(v));
+const allViews=()=>({...BUILTIN_VIEWS,...loadViews()});
 function fleetRows(){
-  const cols=VIEWS[$("savedview").value],fq=$("fq").value.toLowerCase();
-  let rows=DEV.filter(d=>!fq||(d.name+" "+d.user+" "+cols.map(c=>d[c]).join(" ")).toLowerCase().includes(fq));
-  if(sortK)rows=[...rows].sort((a,b)=>(a[sortK]>b[sortK]?1:a[sortK]<b[sortK]?-1:0)*sortDir);
+  const cols=allViews()[F.view]||BUILTIN_VIEWS["Security Overview"],fq=F.fq.toLowerCase();
+  let rows=DEV.filter(d=>!fq||(d.name+" "+d.user+" "+cols.map(c=>VALUE[c]?.(d)).join(" ")).toLowerCase().includes(fq));
+  if(F.sortK){const k=F.sortK,val=d=>k==="name"||k==="user"?d[k]:k==="last"?d.lastH:VALUE[k]?.(d);
+    rows=[...rows].sort((a,b)=>(val(a)>val(b)?1:val(a)<val(b)?-1:0)*F.sortDir);}
   return {cols,rows};
 }
 function renderFleet(){
+  if(!S.signedIn){$("fleetbody").innerHTML=needSignIn("results across your Macs");return;}
+  const custom=loadViews(),views=allViews();
+  if(!views[F.view])F.view="Security Overview";
+  $("fleetbody").innerHTML=`<div class="stats" id="fstats"></div>
+  <div class="toolrow">
+    <select id="savedview">${Object.keys(BUILTIN_VIEWS).map(v=>`<option${v===F.view?" selected":""}>${esc(v)}</option>`).join("")}
+      ${Object.keys(custom).length?`<optgroup label="My views">${Object.keys(custom).map(v=>`<option${v===F.view?" selected":""}>${esc(v)}</option>`).join("")}</optgroup>`:""}</select>
+    <button class="btn" data-act="editview">${F.editing?"Close editor":"Customize columns"}</button>
+    ${custom[F.view]?`<button class="btn danger" data-act="delview">Delete view</button>`:""}
+    <input id="fq" type="search" placeholder="Filter devices…" style="flex:1;min-width:180px" value="${esc(F.fq)}">
+    <button class="btn" data-act="fcsv">Export CSV</button>
+  </div>
+  <div id="colpicker"></div>
+  <div class="tablewrap"><table><thead id="fhead"></thead><tbody id="fbody"></tbody></table></div>
+  <div class="legend"><span class="st good">Compliant</span><span class="st warn">Needs attention</span><span class="st bad">Non-compliant</span><span class="st none">No result yet</span><span>Columns come from any custom attribute in the tenant; only deployed ones will have data in production.</span></div>`;
+  renderColPicker();renderFleetTable();
+}
+function renderColPicker(){
+  if(!F.editing){$("colpicker").innerHTML="";return;}
+  $("colpicker").innerHTML=`<div class="colpicker"><h2>Columns <span class="count">${F.draft.length} selected · click to toggle, order follows clicks</span></h2>
+    <div class="chips">${ATTRS.filter(a=>VALUE[a.id]).map(a=>`<button class="chip${F.draft.includes(a.id)?" on":""}" data-col="${a.id}">${esc(SHORT[a.id]||a.name)}</button>`).join("")}</div>
+    <div class="toolrow" style="margin:0"><input type="text" id="vname" placeholder="View name, e.g. Finance audit" style="flex:1;min-width:200px" value="${loadViews()[F.view]?esc(F.view):""}">
+    <button class="btn primary" data-act="saveview">Save view</button></div>
+    <div class="hint" style="margin-top:8px">Views are saved in this browser (localStorage). Sharing views across admins would need storage in the tenant.</div></div>`;
+}
+function renderFleetTable(){
   const {cols,rows}=fleetRows();
-  const reporting=DEV.filter(d=>!d.stale).length;
-  const issues=DEV.filter(d=>cols.some(c=>grade(c,d[c])==="bad")).length;
-  $("stats").innerHTML=[
-    ["Managed Macs",DEV.length,"sample tenant"],["Reporting",reporting,`${DEV.length-reporting} stale (no run in more than 72 h)`],
-    ["Attributes in view",cols.length,$("savedview").value],["Devices with issues",issues,"in this view"]]
+  const reporting=DEV.filter(d=>!d.stale).length,issues=DEV.filter(d=>!d.stale&&cols.some(c=>grade(c,VALUE[c](d))==="bad")).length;
+  $("fstats").innerHTML=[["Managed Macs",DEV.length,"sample tenant"],["Reporting",reporting,`${DEV.length-reporting} stale (no run in more than 72 h)`],
+    ["Attributes in view",cols.length,F.view],["Devices with issues",issues,"in this view"]]
     .map(([k,v,s])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`).join("");
-  const arrow=k=>sortK===k?(sortDir>0?" ↑":" ↓"):"";
-  $("fhead").innerHTML=`<tr><th data-s="name">Device${arrow("name")}</th><th data-s="user">User${arrow("user")}</th>${cols.map(c=>`<th data-s="${c}">${COLS[c][0]}${arrow(c)}</th>`).join("")}<th data-s="last">Last run${arrow("last")}</th></tr>`;
+  const arrow=k=>F.sortK===k?(F.sortDir>0?" ↑":" ↓"):"";
+  $("fhead").innerHTML=`<tr><th data-s="name">Device${arrow("name")}</th><th data-s="user">User${arrow("user")}</th>${cols.map(c=>`<th data-s="${c}">${esc(SHORT[c]||byId(c)?.name)}${arrow(c)}</th>`).join("")}<th data-s="last">Last run${arrow("last")}</th></tr>`;
   $("fbody").innerHTML=rows.map(d=>`<tr><td class="dev">${d.name}</td><td>${d.user}</td>${cols.map(c=>{
-      if(d.stale&&c!=="arch")return `<td><span class="st none">No result</span></td>`;
-      let v=d[c];if(c==="cyc"&&v<0)v="n/a";
-      const g=grade(c,d[c]);
-      return COLS[c][1]==="num"?`<td class="num">${g?`<span class="st ${g}">${v}</span>`:v}</td>`:`<td>${g?`<span class="st ${g}">${esc(v)}</span>`:esc(v)}</td>`;
-    }).join("")}<td class="${d.stale?"":""}"><span class="${d.stale?"st warn":""}">${d.last} ago</span></td></tr>`).join("")
+      if(d.stale)return `<td><span class="st none">No result</span></td>`;
+      let v=VALUE[c](d);const g=grade(c,v);if(c==="hardware-battery-cycles"&&v<0)v="n/a";
+      return NUMERIC.has(c)?`<td class="num">${g?`<span class="st ${g}">${v}</span>`:v}</td>`:`<td>${g?`<span class="st ${g}">${esc(v)}</span>`:esc(v)}</td>`;
+    }).join("")}<td><span class="${d.stale?"st warn":""}">${ago(d.lastH)}</span></td></tr>`).join("")
     ||`<tr><td colspan="${cols.length+3}" class="hint">No devices match.</td></tr>`;
 }
-$("savedview").addEventListener("change",()=>{sortK=null;renderFleet();});
-$("fq").addEventListener("input",renderFleet);
-$("fhead").addEventListener("click",e=>{const th=e.target.closest("th");if(!th)return;const k=th.dataset.s;
-  sortDir=sortK===k?-sortDir:1;sortK=k;renderFleet();});
-$("csv").addEventListener("click",e=>{const {cols,rows}=fleetRows();
-  copyText(["Device;User;"+cols.map(c=>COLS[c][0]).join(";")+";Last run",...rows.map(d=>[d.name,d.user,...cols.map(c=>d.stale?"":d[c]),d.last].join(";"))].join("\n"),e.target);
-  toast("CSV copied to clipboard");});
 
-/* ---------------- packs ---------------- */
-const PACKS=LIB.packs.map(p=>({n:p.name,d:p.description,ids:p.attributes}));
-$("packn").textContent=PACKS.length+" curated sets";
-$("packlist").innerHTML=PACKS.map(p=>`<div class="card"><h3>${esc(p.n)}<span class="grow"></span><span class="pill blue">${p.ids.length} attributes</span></h3>
-  <p>${esc(p.d)}</p><ul>${p.ids.map(i=>`<li>${esc(ATTRS.find(a=>a.id===i).name)}</li>`).join("")}</ul>
-  <div class="actions"><button class="btn" data-mock="Showing ${p.ids.length} scripts for review (mockup)">Review scripts</button><button class="btn primary" data-mock="Would assign “${esc(p.n)}” to the pilot group “Mac Pilot” after confirmation (mockup)">Deploy to pilot…</button></div></div>`).join("");
+/* ================= modals ================= */
+function openModal(html){$("dialog").innerHTML=html;$("scrim").classList.add("on");document.body.classList.add("modal-open");
+  setTimeout(()=>$("dialog").querySelector("input,textarea,button.primary")?.focus(),30);}
+function closeModal(){$("scrim").classList.remove("on");document.body.classList.remove("modal-open");}
+const dh=(t,s)=>`<div class="dh"><div class="grow"><h3>${t}</h3>${s?`<div class="hint">${s}</div>`:""}</div><button class="iconbtn" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`;
 
-/* ---------------- shared ---------------- */
+/* ---- deploy (single, bulk, pack, builder) ---- */
+let PENDING=[];
+function openDeploy(attrs,defaults){
+  if(!S.signedIn){toast("Sign in to Intune first");return;}
+  PENDING=attrs;const inc=new Set(defaults?.groups||["Mac Pilot"]),exc=new Set(defaults?.excl||[]);
+  const anyRoot=attrs.some(a=>a.ctx!=="user"),preview=attrs.filter(a=>a.status==="preview").length;
+  openModal(`${dh(attrs.length>1?`Deploy ${attrs.length} attributes`:"Deploy attribute",
+    "Creates or updates a custom attribute shell script in Intune and assigns it to groups")}
+  <div class="db">
+    <div class="alist">${attrs.map(a=>{const dep=depOf(a.id);return `<div><b class="grow">${esc(a.name)}</b><span class="pill type">${a.type}</span><span class="pill">${a.ctx==="user"?"user":"root"}</span><span class="pill">v${a.ver}</span>
+      ${a.status==="preview"?`<span class="pill warn">preview</span>`:""}${dep?`<span class="pill ${hasUpdate(dep)?"warn":"blue"}">${hasUpdate(dep)?`updates v${dep.ver}`:"replaces existing"}</span>`:`<span class="pill good">new</span>`}</div>`;}).join("")}</div>
+    <div class="field"><label for="dprefix">Name prefix in Intune</label><input type="text" id="dprefix" value="MacAttribute – "></div>
+    <div class="flabel" style="margin-bottom:6px">Assign to</div>
+    <div class="chips" id="dinc">${GROUPS.map(g=>`<button class="chip${inc.has(g)?" on":""}" data-g="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+    <div class="flabel" style="margin-bottom:6px">Exclude</div>
+    <div class="chips" id="dexc">${GROUPS.filter(g=>g!=="All Macs").map(g=>`<button class="chip ex${exc.has(g)?" on":""}" data-g="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+    ${preview?`<p class="hint" style="margin:0 0 12px">⚠ ${preview} preview attribute${preview>1?"s have":" has"} not been validated under Intune yet. Start with a pilot group.</p>`:""}
+    <label class="confirm"><input type="checkbox" id="dconfirm"><span>I have reviewed ${attrs.length>1?`all ${attrs.length} scripts`:"the script"}.${anyRoot?` Intune runs ${attrs.length>1?"them":"it"} <b>as root</b> on every targeted Mac.`:""} Each Mac runs the script about every 8 hours, and results appear after the next check-in.</span></label>
+  </div>
+  <div class="df"><button class="btn" data-act="reviewpending">Review scripts</button><span class="grow"></span><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="dgo" data-act="dodeploy" disabled>Deploy ${attrs.length>1?attrs.length+" attributes":""}</button></div>`);
+}
+function doDeploy(){
+  const inc=[...document.querySelectorAll("#dinc .chip.on")].map(b=>b.dataset.g),exc=[...document.querySelectorAll("#dexc .chip.on")].map(b=>b.dataset.g);
+  if(!inc.length){toast("Pick at least one group to assign to");return;}
+  const prefix=$("dprefix").value;
+  for(const a of PENDING){
+    const rec={id:a.id,groups:inc,excl:exc,modified:"2026-11-28",ver:a.ver,script:a.script,prefix};
+    if(a.custom)rec.custom=a;
+    const i=DEPLOYED.findIndex(d=>d.id===a.id);if(i>=0)DEPLOYED[i]=rec;else DEPLOYED.push(rec);
+  }
+  closeModal();S.picked.clear();S.dsel=PENDING[0].id;S.dtab="results";
+  toast(`Deployed ${PENDING.length} attribute${PENDING.length>1?"s":""} to ${inc.join(", ")} (sample)`);
+  renderLib();renderPacks();go("deploy");
+}
+function openReview(attrs,title){
+  openModal(`${dh(title||"Review scripts",attrs.length+" script"+(attrs.length>1?"s":"")+" · read every line before deploying")}<div class="db">
+    ${attrs.map(a=>`<div class="code"><div class="bar"><span><b>${esc(a.name)}</b> · ${a.type} · ${a.ctx==="user"?"user context":"root"}</span><button class="copy" data-copy="${esc(a.script)}">Copy</button></div><pre>${esc(a.script)}</pre></div>`).join("")}
+  </div><div class="df"><span class="grow"></span><button class="btn" data-act="close">Close</button></div>`);
+}
+
+/* ---- local testing ---- */
+let TESTING=null;
+function openTest(a){
+  TESTING=a;const root=a.ctx!=="user";
+  openModal(`${dh("Test on this Mac",esc(a.name)+" · expects "+a.type+" output")}<div class="db">
+    <div class="actions" style="margin:0 0 14px"><button class="btn primary" data-act="copytestscript">1 · Copy script</button></div>
+    <div class="flabel">2 · In Terminal, run it the way Intune will</div>
+    <div class="cmdline"><code>${root?"pbpaste | sudo /bin/zsh":"pbpaste | /bin/zsh"}</code><button class="copy" data-copy="${root?"pbpaste | sudo /bin/zsh":"pbpaste | /bin/zsh"}">Copy</button></div>
+    <p class="hint" style="margin:-6px 0 14px">${root?"Intune runs this attribute as root, so test with sudo to get the same result.":"This attribute runs in the signed-in user's context, so run it without sudo."}
+    Contributors can also run <code>./scripts/test-local.sh ${esc(a.id)}</code> from the repo. A native helper app could run scripts with one click later.</p>
+    <div class="field"><label for="tout">3 · Paste the output here to check it</label><textarea id="tout" rows="3" placeholder="Output from Terminal…"></textarea></div>
+    <ul class="checks" id="tchecks"></ul>
+  </div><div class="df"><span class="grow"></span><button class="btn" data-act="close">Done</button></div>`);
+}
+function checkOutput(){
+  const raw=$("tout").value,out=raw.replace(/\n+$/,""),lines=out?out.split("\n"):[],t=TESTING.type,c=[];
+  if(!raw){$("tchecks").innerHTML="";return;}
+  c.push(out.trim()?["ok","Output is not empty"]:["no","Output is empty. Intune will show no value."]);
+  c.push(lines.length<=1?["ok","Single line"]:["no",`${lines.length} lines. Intune keeps the whole output, which makes reporting messy. Print one line.`]);
+  if(t==="integer")c.push(/^-?\d+$/.test(out.trim())?["ok","Valid integer"]:["no","Not an integer. Intune will reject the value for an Integer attribute."]);
+  else if(t==="date")c.push(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(out.trim())?["ok","Valid ISO 8601 date"]:["no","Not ISO 8601 (YYYY-MM-DDTHH:MM:SSZ)"]);
+  else c.push(["ok","String: any value is accepted"]);
+  if(/command not found|No such file|Permission denied|read-only variable|syntax error|parse error|not permitted/i.test(out))c.push(["no","Looks like an error message, not a value"]);
+  if(/^(unknown|error|null|\(null\))$/i.test(out.trim()))c.push(["wn","Looks like a fallback value. Check that the script works on this Mac."]);
+  if(TESTING.out&&c.every(x=>x[0]==="ok"))c.push(["ok",`Matches the expected shape (example: ${TESTING.out})`]);
+  $("tchecks").innerHTML=c.map(([k,m])=>`<li class="${k}">${esc(m)}</li>`).join("");
+}
+
+/* ================= files ================= */
+function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));
+  const l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+const metaOf=a=>({id:a.id,name:a.name,category:a.cat,version:a.ver,dataType:a.type,executionContext:a.ctx,description:a.desc,exampleOutput:a.out,minimumOS:a.os||"14.0",status:a.status});
+function bundle(attrs,name){download(name,JSON.stringify({generator:"MacAttribute.app",exported:new Date().toISOString(),
+  attributes:attrs.map(a=>({...metaOf(a),script:a.script}))},null,2)+"\n","application/json");}
+const csv=rows=>rows.map(r=>r.map(v=>/[;"\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:v).join(";")).join("\n")+"\n";
+
+/* ================= shared ================= */
 function copyText(t,btn){
   const done=()=>{if(btn&&btn.classList.contains("copy")){btn.classList.add("ok");const o=btn.textContent;btn.textContent="Copied";
     setTimeout(()=>{btn.classList.remove("ok");btn.textContent=o;},1200);}};
@@ -410,17 +813,106 @@ function copyText(t,btn){
   function fallback(){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();
     try{document.execCommand("copy");done();}catch(e){}ta.remove();}
 }
-let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200);}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600);}
+
+/* ================= events ================= */
 document.addEventListener("click",e=>{
-  const c=e.target.closest("[data-copy]");if(c)copyText(c.getAttribute("data-copy"),c);
-  const m=e.target.closest("[data-mock]");if(m)toast(m.dataset.mock);
-  const tab=e.target.closest("nav.tabs button");
-  if(tab){document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b===tab));
-    document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+tab.dataset.v));
-    history.replaceState(null,"","#"+tab.dataset.v);}
+  const t=e.target;
+  const cp=t.closest("[data-copy]");if(cp){copyText(cp.getAttribute("data-copy"),cp);return;}
+  const nav=t.closest("nav.tabs button");if(nav){go(nav.dataset.v);return;}
+  if(t.closest("#signin")||t.closest("[data-act=signin]")){setSignedIn(true);return;}
+  if(t.closest("#signout")){setSignedIn(false);return;}
+  if(t===$("scrim")){closeModal();return;}
+  /* library */
+  const cat=t.closest("[data-cat]");if(cat){S.cat=cat.dataset.cat;renderLib();return;}
+  const pk=t.closest("[data-pick]");if(pk){pk.checked?S.picked.add(pk.dataset.pick):S.picked.delete(pk.dataset.pick);renderLib();return;}
+  const it=t.closest(".item[data-id]");if(it&&!t.closest("button")){S.sel=it.dataset.id;renderLib();return;}
+  /* builder mode */
+  const bm=t.closest("#bmode button");if(bm){B.mode=bm.dataset.m;[...$("bmode").children].forEach(x=>x.classList.toggle("on",x===bm));
+    $("m-tpl").style.display=B.mode==="tpl"?"":"none";$("m-jamf").style.display=B.mode==="jamf"?"":"none";B.nameTouched=false;
+    if(B.mode==="tpl")renderFields();else{$("bnm").value="";gen();}return;}
+  const cx=t.closest("#ctx button");if(cx){B.ctx=cx.dataset.c;[...$("ctx").children].forEach(x=>x.classList.toggle("on",x===cx));gen();return;}
+  /* deployments */
+  const dr=t.closest("[data-dsel]");if(dr){S.dsel=dr.dataset.dsel;S.rq="";S.rstate="";renderDeploy();return;}
+  const dt=t.closest("[data-dtab]");if(dt){S.dtab=dt.dataset.dtab;renderDDetail();return;}
+  const ai=t.closest("[data-ainc],[data-aexc]");if(ai){ai.classList.toggle("on");return;}
+  /* fleet */
+  const th=t.closest("#fhead th[data-s]");if(th){const k=th.dataset.s;F.sortDir=F.sortK===k?-F.sortDir:1;F.sortK=k;renderFleetTable();return;}
+  const col=t.closest("[data-col]");if(col){const id=col.dataset.col;F.draft=F.draft.includes(id)?F.draft.filter(x=>x!==id):[...F.draft,id];renderColPicker();return;}
+  /* modal chips */
+  const g=t.closest("#dinc .chip,#dexc .chip");if(g){g.classList.toggle("on");return;}
+  if(t.id==="dconfirm"){$("dgo").disabled=!t.checked;return;}
+
+  const act=t.closest("[data-act]");if(!act)return;
+  const id=act.dataset.id,a=id&&byId(id),pack=act.dataset.p&&PACKS.find(p=>p.id===act.dataset.p);
+  switch(act.dataset.act){
+    case "close":closeModal();break;
+    case "pickall":libRows().forEach(x=>S.picked.add(x.id));renderLib();break;
+    case "pickclear":S.picked.clear();renderLib();break;
+    case "bulkdl":bundle([...S.picked].map(byId),"macattribute-bundle.json");toast("Exported "+S.picked.size+" attributes with scripts and metadata");break;
+    case "bulkdeploy":openDeploy([...S.picked].map(byId));break;
+    case "dl":download(a.id+".zsh",a.script+"\n");download(a.id+".metadata.json",JSON.stringify(metaOf(a),null,2)+"\n","application/json");break;
+    case "test":openTest(a);break;
+    case "customize":B.mode="jamf";$("bmode").children[1].click();$("jamfin").value=a.script;$("bnm").value=a.name+" (custom)";B.nameTouched=true;B.ctx=a.ctx;gen();
+      B.changes=[["fix",`Loaded ${a.name} v${a.ver} from the library. Edit the script on the left.`]];$("bchanges").innerHTML=`<li class="fix">${esc(B.changes[0][1])}</li>`;go("builder");break;
+    case "deploy1":{const dep=depOf(a.id);openDeploy([a],dep?{groups:dep.groups,excl:dep.excl}:null);break;}
+    case "dodeploy":doDeploy();break;
+    case "reviewpending":{const p=PENDING;openReview(p,"Review before deploying");$("dialog").querySelector(".df").insertAdjacentHTML("afterbegin",`<button class="btn" data-act="backdeploy">← Back to deploy</button>`);break;}
+    case "backdeploy":openDeploy(PENDING);break;
+    case "packreview":openReview(pack.ids.map(byId),pack.n);break;
+    case "packdl":bundle(pack.ids.map(byId),pack.id+".json");break;
+    case "packdeploy":openDeploy(pack.ids.map(byId),{groups:["Mac Pilot"]});break;
+    case "copytestscript":copyText(TESTING.script,null);toast("Script copied. Now run the command in Terminal.");break;
+    case "gotolib":go("library");break;
+    case "depexport":download("intune-custom-attributes.json",JSON.stringify({tenant:"contoso.onmicrosoft.com (sample)",exported:new Date().toISOString(),
+      attributes:DEPLOYED.map(d=>{const x=byId(d.id)||d.custom;return {displayName:d.prefix+x.name,libraryId:d.custom?null:d.id,version:d.ver,customAttributeType:x.type,
+        runAsAccount:x.ctx==="user"?"user":"system",assignments:{include:d.groups,exclude:d.excl},scriptContent:d.script};})},null,2)+"\n","application/json");break;
+    case "rcsv":{const dep=depOf(S.dsel),x=byId(dep.id)||dep.custom;
+      download(x.id+"-results.csv",csv([["Device","User","State","Value","Detail","Last run (hours ago)"],...resultRows().map(r=>[r.d.name,r.d.user,r.state,r.value,r.note,r.state==="pending"?"":r.d.lastH])]),"text/csv");break;}
+    case "saveassign":{const dep=depOf(S.dsel);const inc=[...document.querySelectorAll("[data-ainc].on")].map(b=>b.dataset.ainc);
+      if(!inc.length){toast("Pick at least one group, or remove the attribute");break;}
+      dep.groups=inc;dep.excl=[...document.querySelectorAll("[data-aexc].on")].map(b=>b.dataset.aexc);dep.modified="2026-11-28";renderDeploy();toast("Assignments saved (sample)");break;}
+    case "upd1":case "updall":{const list=act.dataset.act==="upd1"?[depOf(S.dsel)]:DEPLOYED.filter(hasUpdate);
+      list.forEach(d=>{const x=byId(d.id);d.ver=x.ver;d.script=x.script;d.modified="2026-11-28";});
+      S.dtab="results";renderDeploy();renderLib();toast(`Updated ${list.length} attribute${list.length>1?"s":""}. Results refresh after the next check-in.`);break;}
+    case "remove":{const dep=depOf(S.dsel),x=byId(dep.id)||dep.custom;
+      if(confirm(`Remove “${dep.prefix+x.name}” from Intune? Its collected results are deleted too.`)){DEPLOYED=DEPLOYED.filter(d=>d!==dep);S.dsel=null;renderDeploy();renderLib();renderNav();toast("Removed (sample)");}break;}
+    case "editview":F.editing=!F.editing;F.draft=[...(allViews()[F.view]||[])];renderFleet();break;
+    case "saveview":{const name=$("vname").value.trim();
+      if(!name){toast("Give the view a name");break;}if(BUILTIN_VIEWS[name]){toast("That name is used by a built-in view");break;}
+      if(!F.draft.length){toast("Pick at least one column");break;}
+      const v=loadViews();v[name]=F.draft;saveViews(v);F.view=name;F.editing=false;renderFleet();toast(`Saved view “${name}”`);break;}
+    case "delview":{const v=loadViews();delete v[F.view];saveViews(v);F.view="Security Overview";renderFleet();break;}
+    case "fcsv":{const {cols,rows}=fleetRows();
+      download("fleet-"+F.view.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".csv",csv([["Device","User",...cols.map(c=>byId(c).name),"Last run (hours ago)"],
+        ...rows.map(d=>[d.name,d.user,...cols.map(c=>d.stale?"":VALUE[c](d)),d.lastH])]),"text/csv");break;}
+  }
 });
-renderLib();renderFields();renderFleet();
-const h=location.hash.slice(1);if(h){const b=document.querySelector(`nav.tabs button[data-v="${h}"]`);if(b)b.click();}
+document.addEventListener("input",e=>{
+  const id=e.target.id;
+  if(id==="q")renderLib();
+  else if(e.target.dataset.f!==undefined||id==="jamfin")gen();
+  else if(id==="bnm")B.nameTouched=true;
+  else if(id==="tout")checkOutput();
+  else if(id==="rq"){S.rq=e.target.value;renderResults();}
+  else if(id==="fq"){F.fq=e.target.value;renderFleetTable();}
+});
+document.addEventListener("change",e=>{
+  const id=e.target.id;
+  if(id==="tpl")renderFields();
+  else if(id==="rstate"){S.rstate=e.target.value;renderResults();}
+  else if(id==="savedview"){F.view=e.target.value;F.sortK=null;F.editing=false;renderFleet();}
+  else if(id==="jamffile"&&e.target.files[0]){e.target.files[0].text().then(t=>{$("jamfin").value=t;B.nameTouched=false;gen();});}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+$("jamfex").addEventListener("click",()=>{$("jamfin").value=$("jamf-example").textContent;B.nameTouched=false;gen();});
+$("bcopy").addEventListener("click",e=>copyText(B.script,e.target));
+$("bdl").addEventListener("click",()=>{const a=builderAttr();download(B.file,B.script+"\n");download(B.file.replace(/\.zsh$/,"")+".metadata.json",JSON.stringify(metaOf(a),null,2)+"\n","application/json");});
+$("btest").addEventListener("click",()=>openTest(builderAttr()));
+$("bdeploy").addEventListener("click",()=>openDeploy([builderAttr()]));
+
+renderAuth();renderNav();renderLib();renderFields();renderPacks();
+const h=location.hash.slice(1);if(NAV.some(n=>n[0]===h))go(h);
 </script>
 </body>
 </html>
