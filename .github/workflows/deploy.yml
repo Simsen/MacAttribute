@@ -31,7 +31,7 @@ jobs:
           TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         run: |
           mkdir _site
-          cp -R index.html CNAME library.js library.json assets vendor attributes packs schema _site/
+          cp -R .well-known index.html CNAME library.js library.json assets vendor attributes packs schema _site/
           printf 'window.MACATTRIBUTE_CONFIG = { clientId: "%s", tenantId: "%s" };\n' "$CLIENT_ID" "${TENANT_ID:-organizations}" > _site/config.js
           # Cache-bust CSS/JS per commit so visitors never mix old and new files
           v="${GITHUB_SHA::8}"
