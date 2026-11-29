@@ -143,7 +143,7 @@ async function graphMode() {
   ok(calls.some(c => c.url.includes("/v1.0/groups") && c.headers.ConsistencyLevel === "eventual"), "group search sends ConsistencyLevel");
   type($("gpq"), "pilot"); await wait(() => qa("[data-gpadd]").length === 1, "search pilot");
   ok(calls.some(c => c.url.includes('$search="displayName:pilot"')), "group $search query");
-  ok(qs(".dname").value === "MacAttribute – System Integrity Protection", "name field prefilled");
+  ok(qs(".dname").value === "SEC-System Integrity Protection", "name field prefilled");
   qs(".dname").value = "SIP status";
   click(qs("[data-gpadd]")); click($("dconfirm"));
   window.__inClick = true; click($("dgo")); window.__inClick = false;

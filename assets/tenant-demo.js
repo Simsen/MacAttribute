@@ -51,7 +51,7 @@
   let seq = 0;
   const seed = (id, inc, exc, modified) => {
     const a = lib(id); if (!a) return null; const o = OLD[id], ver = o ? o.ver : a.version;
-    return { tid: "demo-" + (++seq), displayName: "MacAttribute – " + a.name, description: a.description + "\nMacAttribute: " + id + "@" + ver,
+    return { tid: "demo-" + (++seq), displayName: ({ Security: "SEC", Identity: "ID", Hardware: "HW", Applications: "APP", "Operating System": "OS", "Intune & MDM": "MDM", Certificates: "CERT", Developer: "DEV" }[a.category] || "MAC") + "-" + a.name, description: a.description + "\nMacAttribute: " + id + "@" + ver,
       type: a.dataType, ctx: a.executionContext, fileName: id + ".sh", script: mark(o ? o.script(a.script) : a.script, id, ver),
       libId: id, libVer: ver, modified, include: inc.map(grp), exclude: exc.map(grp), allDevices: false, allUsers: false };
   };

@@ -464,7 +464,7 @@ const F = { view: ALL_VIEW, fq: "", sortK: null, sortDir: 1, editing: false, dra
 /* column key = library id when the deployed attribute came from the library, else "tid:<guid>" */
 const colKey = d => d.libId || "tid:" + d.tid;
 const colDep = k => (S.deployed || []).find(d => colKey(d) === k);
-const colName = k => { const d = colDep(k); return SHORT[k] || (d ? d.displayName.replace(/^MacAttribute – /, "") : byId(k)?.name || k); };
+const colName = k => { const d = colDep(k); return SHORT[k] || (d ? d.displayName.replace(/^(MacAttribute – |[A-Z]{2,4}-)/, "") : byId(k)?.name || k); };
 const viewsKey = () => "macattribute.views." + (S.tenant?.account?.tenant || "x");
 const loadViews = () => { try { return JSON.parse(localStorage.getItem(viewsKey()) || "{}"); } catch (e) { return {}; } };
 const saveViews = v => { try { localStorage.setItem(viewsKey(), JSON.stringify(v)); } catch (e) {} };
@@ -554,7 +554,10 @@ const dh = (t, s) => `<div class="dh"><div class="grow"><h3>${t}</h3>${s ? `<div
 
 /* ---- deploy (single, bulk, pack, builder) ---- */
 let PENDING = [], DEPLOYING = false;
-const DEFAULT_PREFIX = "MacAttribute – ";
+/* Default Intune name: short category prefix + attribute name, e.g. "SEC-FileVault Status" */
+const CAT_PREFIX = { "Security": "SEC", "Identity": "ID", "Hardware": "HW", "Applications": "APP", "Operating System": "OS",
+  "Intune & MDM": "MDM", "Certificates": "CERT", "Developer": "DEV" };
+const intuneName = a => (CAT_PREFIX[a.cat] ? CAT_PREFIX[a.cat] + "-" : "") + a.name;
 function openDeploy(attrs) {
   if (!S.tenant) { toast("Sign in to Intune first"); signIn(); return; }
   if (!S.deployed) { toast("Still loading your tenant. Try again in a moment."); return; }
@@ -568,7 +571,7 @@ function openDeploy(attrs) {
     <div class="flabel" style="margin-bottom:6px">${attrs.length > 1 ? "Names in Intune" : "Name in Intune"}</div>
     <div class="alist">${attrs.map((a, i) => { const d = !a.custom && depByLib(a.id); return `<div class="arow"><div class="atop"><b class="grow">${esc(a.name)}</b><span class="pill type">${a.type}</span><span class="pill">${a.ctx === "user" ? "user" : "root"}</span><span class="pill">v${a.ver}</span>
       ${a.status === "preview" ? `<span class="pill warn">preview</span>` : ""}${d ? `<span class="pill ${hasUpdate(d) ? "warn" : "blue"}">${hasUpdate(d) ? `updates v${esc(d.libVer)}` : "replaces existing"}</span>` : `<span class="pill good">new</span>`}</div>
-      <input type="text" class="dname" data-i="${i}" aria-label="Name in Intune for ${esc(a.name)}" value="${esc(d ? d.displayName : DEFAULT_PREFIX + a.name)}"></div>`; }).join("")}</div>
+      <input type="text" class="dname" data-i="${i}" aria-label="Name in Intune for ${esc(a.name)}" value="${esc(d ? d.displayName : intuneName(a))}"></div>`; }).join("")}</div>
     <div class="flabel" style="margin-bottom:6px">Assignments <span class="hint" style="font-weight:400">· optional, leave empty to upload the script without assigning it</span></div><div id="gp"></div>
     ${preview ? `<p class="hint" style="margin:0 0 12px">⚠ ${preview} preview attribute${preview > 1 ? "s have" : " has"} not been validated under Intune yet. Start with a pilot group.</p>` : ""}
     <label class="confirm"><input type="checkbox" id="dconfirm"><span>I have reviewed ${attrs.length > 1 ? `all ${attrs.length} scripts` : "the script"}.${anyRoot ? ` Intune runs ${attrs.length > 1 ? "them" : "it"} <b>as root</b> on every targeted Mac.` : ""} Macs run custom attributes about every 8 hours, and results appear after the next check-in.</span></label>
