@@ -1,41 +1,101 @@
 # MacAttribute.app
 
-Community library and tooling for **macOS custom attributes in Microsoft Intune**: discover, build, deploy and report.
+**Find. Build. Deploy. Report.**
 
-> **Status:** beta. The library, Builder and Jamf import work offline. Sign in to Intune to deploy and report, or explore the built-in demo tenant (`?demo`).
+**MacAttribute** is a free, open-source browser app and community library for **macOS custom attributes in Microsoft Intune**. Pick a ready-made attribute or build your own, test it on your Mac, deploy it to Entra groups, and see the results across your fleet.
 
-## Run it
+**No backend. No installation. No PowerShell.** Sign in to your own tenant, or try the demo tenant without signing in.
 
-```sh
-./scripts/serve.sh          # http://localhost:5180/
-```
+### [🚀 Launch MacAttribute](https://macattribute.app/) · [🧪 Try the demo tenant](https://macattribute.app/?demo) · [🐛 Report an issue](https://github.com/Simsen/MacAttribute/issues)
 
-Opening `index.html` straight from disk works for the library and Builder. Microsoft sign-in needs http(s), so use `serve.sh` or a static host.
+> [!WARNING]
+> **Beta: not fully tested yet.** MacAttribute is new and still changing quickly.
+> - The attribute scripts pass local tests on one Mac (macOS 27, Apple silicon), but **most have not been validated under Intune on a real fleet yet**. 28 of 43 attributes are marked **preview**.
+> - Deploying and reading results has only been tried against a small test tenant. Intune custom attributes use a **Microsoft Graph beta** API that can change without notice.
+> - **Review every script before you deploy it**, and start with a test group, not all Macs.
+>
+> Found something that doesn't work? Please [open an issue](https://github.com/Simsen/MacAttribute/issues).
 
-### Connect to Intune
+## How it works
 
-MacAttribute calls Microsoft Graph **from your browser with your own delegated sign-in**. There is no backend, and no tenant data leaves the browser.
+**Pick or build → Test on your Mac → Deploy → Read results → Act on them**
 
-1. Entra admin center → **App registrations** → New registration (single tenant is fine).
-2. Platform **Single-page application**, redirect URIs `https://macattribute.app/` and `http://localhost:5180/`.
-3. **API permissions** → Microsoft Graph → *Delegated* → Grant admin consent:
+1. **Find an attribute** in the library, or build one in the **Builder** from a template or an imported Jamf extension attribute.
+2. **Test it on your Mac**: copy the test command, run it in Terminal and paste the output back. MacAttribute checks it against the attribute's data type.
+3. **Sign in to Intune** and **deploy** one attribute, several, or a whole bundle. Assigning groups is optional: you can upload now and assign later.
+4. Macs run the script after their next check-in. **Deployments** shows each Mac's value or error, and **Fleet Explorer** combines several attributes into one table per Mac.
+5. **Act on the results.** Every attribute says what to do with each outcome, and the built-in guide explains how results can drive groups, policies and apps.
 
-   | Permission | Used for |
-   |---|---|
-   | `DeviceManagementScripts.Read.All` | List custom attributes, scripts and assignments (requested at sign-in) |
-   | `DeviceManagementManagedDevices.Read.All` | Device names on run states |
-   | `Group.Read.All` | Search groups and show assignment names |
-   | `DeviceManagementScripts.ReadWrite.All` | Create, update, assign and delete. Requested only when you deploy (incremental consent) |
+## Why MacAttribute?
 
-4. Either put the Client ID in `config.js` (for a hosted copy everyone uses) or paste it in the app's **Connect to Intune** dialog (saved in that browser).
+| Feature | What it means |
+| --- | --- |
+| **Community library** | 43 attributes across 9 categories, each with a description, example output, changelog and "what to do with the result". |
+| **Attribute bundles** | Curated sets you deploy in one go, with status showing which parts are already in your tenant. |
+| **Builder** | 6 templates with automatic shell quoting, plus import of Jamf extension attributes. |
+| **Version tracking** | Knows which library version each Intune script runs, shows a diff and updates it with one click. |
+| **Fleet Explorer** | Join the results of many attributes per Mac. Filter, sort, save views, export CSV. |
+| **Your own tenant** | Multi-tenant Microsoft Entra sign-in with delegated permissions. |
+| **No backend** | Runs in your browser and talks directly to Microsoft Graph. No tenant data reaches a developer server. |
+| **Open source** | Every script is plain zsh in this repo. Read it, test it, improve it. |
 
-### Hosting (macattribute.app)
+## Library
 
-`.github/workflows/deploy.yml` publishes the site to GitHub Pages on every push to `main`, with `CNAME` set to `macattribute.app`. It writes `config.js` from the repo secrets `AZURE_CLIENT_ID` (and optional `AZURE_TENANT_ID`, default `organizations`). For the public site the app registration must be **multi-tenant** (*Accounts in any organizational directory*) so admins from other tenants can sign in and consent. The workflow is skipped while the repo is private.
+Attributes marked with * are **preview** and need the most testing.
 
-The signed-in admin also needs an Intune role that can manage device scripts (for example *Intune Administrator* or a custom role with *Device configurations*).
+| Category | Attributes |
+| --- | --- |
+| **Security** | FileVault, Firewall, Firewall Stealth Mode\*, Gatekeeper\*, SIP, Signed System Volume\*, Local Administrators, Local Admin Count, Automatic Login\*, Guest Account\*, Root Account\*, Screen Lock Policy\*, Sharing Services\*, Sudo Timeout\* |
+| **Privacy** | AirDrop\*, Siri\*, iCloud Drive\*, iCloud Desktop & Documents\*, Apple Intelligence restrictions\* |
+| **Identity** | Platform SSO registration\*, Secure Token users\*, MDM-managed user\*, Signed-in user is admin\* |
+| **Applications** | Company Portal, Defender version, Defender running\*, Defender PUA protection\*, Edge\*, OneDrive\* |
+| **Operating System** | macOS version, Days since restart, Automatic updates\*, Network time\* |
+| **Hardware** | Architecture, Battery cycle count, Battery condition\*, Free disk space, Physical memory\* |
+| **Intune & MDM** | Enrollment type, Bootstrap Token escrow\* |
+| **Certificates** | Wi-Fi certificate expiry\* |
+| **Developer** | Homebrew, Rosetta 2 |
 
-### How it tracks library versions
+### Attribute bundles
+
+| Bundle | Attributes | Purpose |
+| --- | --- | --- |
+| **CIS Benchmark Check** | 17 | Measure the automatable CIS Apple macOS Benchmark recommendations before you enforce them. Aligned with CIS, not certified or endorsed by CIS. |
+| **Security Essentials** | 7 | The baseline security posture for every Mac. |
+| **Privacy Review** | 5 | See how iCloud, AirDrop, Siri and Apple Intelligence are used before you restrict them. |
+| **Platform SSO Readiness** | 6 | Track a Platform SSO rollout from pilot to every device. |
+| **Microsoft App Health** | 5 | Check that the Microsoft agents are installed and up to date. |
+| **Hardware Lifecycle** | 6 | Data for planning device replacements. |
+| **Developer Macs** | 3 | See which developer tooling is on your Macs. |
+
+You don't need the app to use the library: browse [`attributes/`](attributes/), copy a `script.zsh` and upload it in Intune under **Devices → macOS → Custom attributes**.
+
+> [!TIP]
+> Intune assignment filters and Entra dynamic groups **can't read custom attribute values**. To target Macs based on a result, use a static group or copy the result into an Entra extension attribute with automation. The in-app guide (**How results drive policies and apps**) explains the options.
+
+## Requirements
+
+- A Microsoft Intune tenant with **macOS devices enrolled**.
+- An admin account with an Intune role that can manage device scripts (for example **Intune Administrator**, or a custom role with *Device configurations*).
+- Consent for the delegated Microsoft Graph permissions below. Depending on tenant policy, an administrator may need to approve them.
+
+## Permissions and privacy
+
+MacAttribute requests these **delegated Microsoft Graph permissions**:
+
+| Permission | Why it is needed |
+| --- | --- |
+| `DeviceManagementScripts.Read.All` | List custom attributes, their scripts, assignments and results. Requested at sign-in. |
+| `DeviceManagementManagedDevices.Read.All` | Show device names next to results. |
+| `Group.Read.All` | Search groups and show assignment names. |
+| `User.Read` | Identify the signed-in account and tenant. |
+| `DeviceManagementScripts.ReadWrite.All` | Create, update, assign and delete. **Requested only the first time you deploy.** |
+
+The app uses **MSAL.js with authorization code + PKCE** and no client secret. Tokens and tenant data stay in your browser and go only to Microsoft. There is no analytics or telemetry.
+
+> [!NOTE]
+> Delegated consent doesn't replace Intune RBAC. Every action runs as the signed-in admin and is limited by their Intune role.
+
+## How version tracking works
 
 Every attribute deployed from the library gets a marker in its description and on the second line of the script:
 
@@ -43,79 +103,72 @@ Every attribute deployed from the library gets a marker in its description and o
 # MacAttribute: security-filevault@1.0.1 · https://macattribute.app
 ```
 
-That's how Deployments knows which library attribute and version each Intune script is, flags updates and shows the diff. Attributes created outside MacAttribute still show up, with results, assignments and their script, but without version tracking.
+That's how Deployments knows which library attribute and version each Intune script is, flags updates and shows the diff. Attributes created outside MacAttribute still show up with results, assignments and script, just without version tracking.
 
-## Repository layout
+## Self-hosting
 
-```text
-index.html          the web app (no build step)
-assets/
-  app.js            UI
-  tenant-graph.js   MSAL sign-in + Microsoft Graph calls (Intune custom attributes, groups, run states)
-  tenant-demo.js    demo tenant with sample data, same interface
-  app.css
-config.js           optional built-in Client ID for hosted copies
-vendor/             @azure/msal-browser 5.11.0 (MIT)
-attributes/<category>/<id>/
-  script.zsh        the custom attribute script
-  metadata.json     name, type, execution context, example output, changelog…
-packs/<id>.json     curated bundles of attributes
-schema/             JSON Schemas for metadata and packs
-library.js/.json    generated from attributes/ and packs/
-scripts/
-  build-library.mjs validate + generate library.js / library.json
-  test-local.sh     run every attribute script on this Mac
-  test-ui.sh        click-through test: demo tenant + real Graph code against a fake Graph
-  serve.sh          local web server for sign-in
-tests/              UI harness and the fake MSAL/Graph backend
-```
+You can run MacAttribute with your **own Entra app registration**.
 
-The library works without the app: browse `attributes/`, copy a `script.zsh` and upload it in Intune under **Devices → macOS → Custom attributes**.
+1. **Microsoft Entra admin center → App registrations → New registration.** Single tenant is fine for your own use; a public copy must be **multi-tenant**.
+2. Add the platform **Single-page application** with your exact URL as redirect URI, including the trailing slash (for example `https://macattribute.contoso.com/` and `http://localhost:5180/`).
+3. Add the **delegated Microsoft Graph permissions** above and grant admin consent.
+4. Put the **Application (client) ID** in `config.js`, or paste it in the app's **Connect to Intune** dialog (saved in that browser only).
 
-## Library
+No client secret and no build step: it's static files.
 
-| Category | Attributes |
-|---|---|
-| Security | FileVault, local admins, local admin count, firewall, SIP |
-| Identity | Platform SSO registration (user context), Secure Token users |
-| Hardware | Architecture, battery cycle count, free disk space |
-| Applications | Microsoft Defender version, Company Portal version |
-| Operating System | macOS version + build, days since restart |
-| Intune & MDM | Enrollment type |
-| Certificates | Certificate expiry (date) |
-| Developer | Homebrew, Rosetta 2 |
-
-## Features
-
-| Capability | How |
-|---|---|
-| Community attribute library | `attributes/`, searchable with category filters |
-| Graphical builder + templates | 6 templates with automatic shell quoting |
-| Jamf attribute import | Paste an EA XML export or script. Strips `<result>`, maps the type, flags Jamf-only code |
-| Local testing | Copy → `pbpaste \| sudo /bin/zsh` → paste output → validated against the data type |
-| Deploy, bulk deploy, bundles | Create or update scripts, assign to Entra groups (include/exclude/all devices), explicit review confirmation |
-| Device results | Per-attribute run states: value, failure message, last run, filter, CSV |
-| Fleet Explorer | Join results of many attributes per Mac. Built-in and saved views, sort, filter, CSV |
-| Version management | Library marker → update available, diff, Update / Update all |
-| Export | Scripts + metadata, attribute bundles, tenant export (JSON), CSV |
-
-## Tests
+### Run locally
 
 ```sh
-node scripts/build-library.mjs --check   # schema, structure, generated files
-./scripts/test-local.sh                  # runs every attribute script on this Mac
-./scripts/test-ui.sh                     # headless Chrome: demo tenant + Graph provider against a fake Graph
+git clone https://github.com/Simsen/MacAttribute.git
+cd MacAttribute
+./scripts/serve.sh          # http://localhost:5180/
 ```
 
-## Contributing
+Opening `index.html` from disk works for the library and Builder, but Microsoft sign-in needs http(s).
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Spec and roadmap: [MacAttribute-Studio.md](MacAttribute-Studio.md). Some scripts are adapted from Microsoft's MIT-licensed [shell-intune-samples](https://github.com/microsoft/shell-intune-samples); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+### GitHub Pages
 
-## Status
+`.github/workflows/deploy.yml` publishes to GitHub Pages on every push to `main`. It uses the committed `config.js`, unless the repo secrets `AZURE_CLIENT_ID` (and optionally `AZURE_TENANT_ID`) override it. Set your own domain in `CNAME`.
 
-- All library scripts pass `scripts/test-local.sh` on macOS 27.2.1 (Apple silicon). They have **not** been validated under Intune yet, and attributes marked `preview` need the most testing.
-- The Graph integration is tested against a fake Graph backend (`tests/graph-stub.js`), not yet against a live tenant. Custom attributes are a Graph **beta** API.
+## Development
 
-## License
+```text
+index.html                    the web app (no build step)
+assets/app.js                 UI
+assets/tenant-graph.js        MSAL sign-in + Microsoft Graph calls
+assets/tenant-demo.js         demo tenant with sample data, same interface
+attributes/<category>/<id>/   script.zsh + metadata.json for each attribute
+packs/<id>.json               attribute bundles
+schema/                       JSON Schemas for attributes and bundles
+library.js / library.json     generated from attributes/ and packs/
+vendor/                       @azure/msal-browser (MIT)
+```
 
-[MIT](LICENSE). Scripts adapted from other projects keep their original copyright notice; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+```sh
+node scripts/build-library.mjs           # validate and regenerate library.js / library.json
+node scripts/build-library.mjs --check   # validate only (runs in CI)
+./scripts/test-local.sh                  # run every attribute script on this Mac (sudo for root context)
+./scripts/test-ui.sh                     # headless Chrome: demo tenant + Graph code against a fake Graph
+```
+
+## Contributing and feedback
+
+MacAttribute is a community project. **Test results from real fleets are the most valuable contribution right now**: which attributes work, which fail, and on which macOS versions.
+
+- [Report a bug or a failing attribute](https://github.com/Simsen/MacAttribute/issues)
+- Add or improve an attribute: see [CONTRIBUTING.md](CONTRIBUTING.md)
+
+When reporting a problem, include the attribute id and version, macOS version and the error. **Never include tenant IDs, device names, usernames or tokens.**
+
+## Credits
+
+- [Microsoft shell-intune-samples](https://github.com/microsoft/shell-intune-samples) (MIT): several scripts are adapted from its custom attribute samples. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- [Oktay Sari / allthingscloud.blog](https://allthingscloud.blog/): ideas for privacy attributes and for acting on results.
+- [CIS Apple macOS Benchmarks](https://www.cisecurity.org/benchmark/apple_os) and the [macOS Security Compliance Project](https://github.com/usnistgov/macos_security): the basis for the CIS bundle.
+- [MSAL.js](https://github.com/AzureAD/microsoft-authentication-library-for-js) for Microsoft sign-in.
+
+## License and disclaimer
+
+Licensed under the **MIT License**. See [LICENSE](LICENSE). Scripts adapted from other projects keep their original copyright notice.
+
+MacAttribute is an **independent community project**, not an official Microsoft or Apple product, and not affiliated with, endorsed by or supported by Microsoft, Apple or the Center for Internet Security. Microsoft, Intune and Entra are trademarks of the Microsoft group of companies. Apple and macOS are trademarks of Apple Inc. CIS is a trademark of the Center for Internet Security.
