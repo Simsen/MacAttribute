@@ -17,7 +17,7 @@ Opening `index.html` straight from disk works for the library and Builder. Micro
 MacAttribute calls Microsoft Graph **from your browser with your own delegated sign-in**. There is no backend, and no tenant data leaves the browser.
 
 1. Entra admin center → **App registrations** → New registration (single tenant is fine).
-2. Platform **Single-page application**, redirect URI `http://localhost:5180/` (and your hosted URL, if any).
+2. Platform **Single-page application**, redirect URIs `https://macattribute.app/` and `http://localhost:5180/`.
 3. **API permissions** → Microsoft Graph → *Delegated* → Grant admin consent:
 
    | Permission | Used for |
@@ -28,6 +28,10 @@ MacAttribute calls Microsoft Graph **from your browser with your own delegated s
    | `DeviceManagementConfiguration.ReadWrite.All` | Create, update, assign and delete. Requested only when you deploy (incremental consent) |
 
 4. Either put the Client ID in `config.js` (for a hosted copy everyone uses) or paste it in the app's **Connect to Intune** dialog (saved in that browser).
+
+### Hosting (macattribute.app)
+
+`.github/workflows/deploy.yml` publishes the site to GitHub Pages on every push to `main`, with `CNAME` set to `macattribute.app`. It writes `config.js` from the repo secrets `AZURE_CLIENT_ID` (and optional `AZURE_TENANT_ID`, default `organizations`). For the public site the app registration must be **multi-tenant** (*Accounts in any organizational directory*) so admins from other tenants can sign in and consent. The workflow is skipped while the repo is private.
 
 The signed-in admin also needs an Intune role that can manage device scripts (for example *Intune Administrator* or a custom role with *Device configurations*).
 
