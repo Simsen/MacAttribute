@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "security-auto-login",
+  "name": "Automatic Login",
+  "category": "Security",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Whether the Mac signs a user in automatically at startup, and as whom. Not possible while FileVault is on. CIS recommends Off.",
+  "exampleOutput": "Off",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "preview",
+  "references": [
+    {
+      "title": "CIS Apple macOS Benchmarks",
+      "url": "https://www.cisecurity.org/benchmark/apple_os"
+    },
+    {
+      "title": "macOS Security Compliance Project (NIST)",
+      "url": "https://github.com/usnistgov/macos_security"
+    }
+  ],
+  "actions": [
+    {
+      "when": "On (user)",
+      "then": "Turn on FileVault, which disables automatic login, or block it with a Login Window profile (DisableAutoLoginClient)."
+    },
+    {
+      "when": "Off",
+      "then": "Compliant."
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Initial release."
+    }
+  ]
+}

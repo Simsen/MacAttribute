@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "security-guest-account",
+  "name": "Guest Account",
+  "category": "Security",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Whether the guest user can sign in. CIS recommends Disabled.",
+  "exampleOutput": "Disabled",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "preview",
+  "references": [
+    {
+      "title": "CIS Apple macOS Benchmarks",
+      "url": "https://www.cisecurity.org/benchmark/apple_os"
+    },
+    {
+      "title": "macOS Security Compliance Project (NIST)",
+      "url": "https://github.com/usnistgov/macos_security"
+    }
+  ],
+  "actions": [
+    {
+      "when": "Enabled",
+      "then": "Assign a settings catalog Login Window profile that disables the guest account."
+    },
+    {
+      "when": "Disabled",
+      "then": "Compliant."
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Initial release."
+    }
+  ]
+}

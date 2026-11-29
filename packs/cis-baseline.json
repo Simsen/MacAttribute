@@ -1,0 +1,25 @@
+{
+  "$schema": "../schema/pack.schema.json",
+  "id": "cis-baseline",
+  "name": "CIS Benchmark Check",
+  "description": "Reports the automatable recommendations from the CIS Apple macOS Benchmark: updates, firewall, sharing, screen lock, accounts and system integrity. Use it to measure before you enforce. Aligned with CIS, not certified or endorsed by CIS.",
+  "attributes": [
+    "os-version",
+    "os-auto-update",
+    "security-firewall",
+    "security-firewall-stealth",
+    "security-sharing-services",
+    "os-time-sync",
+    "privacy-airdrop",
+    "privacy-siri",
+    "security-gatekeeper",
+    "security-filevault",
+    "security-screen-lock",
+    "security-guest-account",
+    "security-auto-login",
+    "security-root-account",
+    "security-sudo-timeout",
+    "security-sip",
+    "security-ssv"
+  ]
+}

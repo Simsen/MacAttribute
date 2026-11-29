@@ -582,6 +582,90 @@
       "script": "#!/bin/zsh\ns=$(/usr/bin/profiles status -type enrollment 2>/dev/null)\nif echo \"$s\" | /usr/bin/grep -q \"Enrolled via DEP: Yes\"; then echo \"ADE\"\nelif echo \"$s\" | /usr/bin/grep -q \"MDM enrollment: Yes\"; then echo \"User-approved\"\nelse echo \"Not enrolled\"; fi"
     },
     {
+      "id": "os-auto-update",
+      "name": "Automatic Updates",
+      "category": "Operating System",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "Checks the five automatic update settings CIS expects (check, download, install macOS updates, security responses and system files, and App Store app updates). Settings from a profile win over local ones. Prints All on, or which are off.",
+      "exampleOutput": "All on",
+      "minimumOS": "14.0",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "CIS Apple macOS Benchmarks",
+          "url": "https://www.cisecurity.org/benchmark/apple_os"
+        },
+        {
+          "title": "macOS Security Compliance Project (NIST)",
+          "url": "https://github.com/usnistgov/macos_security"
+        }
+      ],
+      "actions": [
+        {
+          "when": "Off: …",
+          "then": "Set the missing keys with a settings catalog Software Update profile, or move to declarative software update enforcement with a deadline."
+        },
+        {
+          "when": "All on",
+          "then": "Compliant. Pair with OS Version to see which Macs are actually on the latest release."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/operating-system/os-auto-update",
+      "script": "#!/bin/zsh\n# Profile (managed) value first, then the local preference, then the macOS default.\nval() { local d=$1 k=$2 def=$3 f v\n  for f in \"/Library/Managed Preferences/$d.plist\" \"/Library/Preferences/$d.plist\"; do\n    [[ -f \"$f\" ]] || continue\n    v=$(/usr/bin/defaults read \"$f\" \"$k\" 2>/dev/null) && { echo \"$v\"; return; }\n  done; echo \"$def\"; }\noff=()\n[[ $(val com.apple.SoftwareUpdate AutomaticCheckEnabled 1) == 1 ]] || off+=\"Check\"\n[[ $(val com.apple.SoftwareUpdate AutomaticDownload 1) == 1 ]] || off+=\"Download\"\n[[ $(val com.apple.SoftwareUpdate AutomaticallyInstallMacOSUpdates 0) == 1 ]] || off+=\"Install macOS updates\"\n[[ $(val com.apple.SoftwareUpdate CriticalUpdateInstall 1) == 1 ]] || off+=\"Security responses\"\n[[ $(val com.apple.commerce AutoUpdate 0) == 1 ]] || off+=\"App Store apps\"\n(( ${#off} )) && echo \"Off: ${(j:, :)off}\" || echo \"All on\""
+    },
+    {
+      "id": "os-time-sync",
+      "name": "Network Time",
+      "category": "Operating System",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "Whether the clock is set automatically, and from which server. Wrong time breaks Kerberos, certificates and log correlation. CIS recommends On.",
+      "exampleOutput": "On (time.apple.com)",
+      "minimumOS": "14.0",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "CIS Apple macOS Benchmarks",
+          "url": "https://www.cisecurity.org/benchmark/apple_os"
+        },
+        {
+          "title": "macOS Security Compliance Project (NIST)",
+          "url": "https://github.com/usnistgov/macos_security"
+        }
+      ],
+      "actions": [
+        {
+          "when": "Off",
+          "then": "Assign a settings catalog Time Server profile, or turn it on with systemsetup -setusingnetworktime on."
+        },
+        {
+          "when": "On",
+          "then": "Compliant. Use your own NTP server in the profile if policy requires it."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/operating-system/os-time-sync",
+      "script": "#!/bin/zsh\n(( EUID == 0 )) || { echo \"Needs root\"; exit 0; }\nst=$(/usr/sbin/systemsetup -getusingnetworktime 2>/dev/null)\nsrv=$(/usr/sbin/systemsetup -getnetworktimeserver 2>/dev/null | /usr/bin/awk -F': ' '{print $2}')\ncase \"$st\" in\n  *\": On\"*) echo \"On${srv:+ ($srv)}\" ;;\n  *\": Off\"*) echo \"Off\" ;;\n  *) echo \"Unknown\" ;;\nesac"
+    },
+    {
       "id": "os-uptime-days",
       "name": "Days Since Restart",
       "category": "Operating System",
@@ -798,6 +882,48 @@
       "script": "#!/bin/zsh\n# Intune runs this as root: read the signed-in (console) user's settings.\nu=$(/usr/bin/stat -f %Su /dev/console 2>/dev/null)\n[[ -z \"$u\" || \"$u\" == root || \"$u\" == loginwindow ]] && { echo \"No user signed in\"; exit 0; }\nhome=$(/usr/bin/dscl . -read \"/Users/$u\" NFSHomeDirectory 2>/dev/null | /usr/bin/awk '{print $2}')\n[[ -d \"$home\" ]] || { echo \"No user signed in\"; exit 0; }\n# Managed restriction (com.apple.applicationaccess), device or user scope. Prints 0 when blocked.\nmanaged() { local f v\n  for f in \"/Library/Managed Preferences/com.apple.applicationaccess.plist\" \"/Library/Managed Preferences/$u/com.apple.applicationaccess.plist\"; do\n    [[ -f \"$f\" ]] || continue\n    v=$(/usr/bin/defaults read \"$f\" \"$1\" 2>/dev/null) && { echo \"$v\"; return; }\n  done; }\n[[ \"$(managed allowAssistant)\" == 0 ]] && { echo \"Blocked by profile\"; exit 0; }\nv=$(/usr/bin/defaults read \"$home/Library/Preferences/com.apple.assistant.support\" \"Assistant Enabled\" 2>/dev/null)\n[[ \"$v\" == 1 ]] && echo \"On\" || echo \"Off\""
     },
     {
+      "id": "security-auto-login",
+      "name": "Automatic Login",
+      "category": "Security",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "Whether the Mac signs a user in automatically at startup, and as whom. Not possible while FileVault is on. CIS recommends Off.",
+      "exampleOutput": "Off",
+      "minimumOS": "14.0",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "CIS Apple macOS Benchmarks",
+          "url": "https://www.cisecurity.org/benchmark/apple_os"
+        },
+        {
+          "title": "macOS Security Compliance Project (NIST)",
+          "url": "https://github.com/usnistgov/macos_security"
+        }
+      ],
+      "actions": [
+        {
+          "when": "On (user)",
+          "then": "Turn on FileVault, which disables automatic login, or block it with a Login Window profile (DisableAutoLoginClient)."
+        },
+        {
+          "when": "Off",
+          "then": "Compliant."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/security/security-auto-login",
+      "script": "#!/bin/zsh\nu=$(/usr/bin/defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser 2>/dev/null)\n[[ -n \"$u\" ]] && echo \"On ($u)\" || echo \"Off\""
+    },
+    {
       "id": "security-filevault",
       "name": "FileVault Status",
       "category": "Security",
@@ -864,6 +990,48 @@
       "script": "#!/bin/zsh\nstate=$(/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate 2>/dev/null | /usr/bin/grep -o 'State = [0-9]' | /usr/bin/awk '{print $3}')\ncase \"$state\" in\n  0) echo \"Off\" ;; 1) echo \"On\" ;; 2) echo \"Block all\" ;; *) echo \"Unknown\" ;;\nesac"
     },
     {
+      "id": "security-firewall-stealth",
+      "name": "Firewall Stealth Mode",
+      "category": "Security",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "Whether firewall stealth mode is on, so the Mac doesn't answer ping or probes on closed ports. CIS recommends On.",
+      "exampleOutput": "On",
+      "minimumOS": "14.0",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "CIS Apple macOS Benchmarks",
+          "url": "https://www.cisecurity.org/benchmark/apple_os"
+        },
+        {
+          "title": "macOS Security Compliance Project (NIST)",
+          "url": "https://github.com/usnistgov/macos_security"
+        }
+      ],
+      "actions": [
+        {
+          "when": "Off",
+          "then": "Set Enable stealth mode in your macOS firewall policy (Endpoint security → Firewall)."
+        },
+        {
+          "when": "On",
+          "then": "Compliant."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/security/security-firewall-stealth",
+      "script": "#!/bin/zsh\nout=$(/usr/libexec/ApplicationFirewall/socketfilterfw --getstealthmode 2>/dev/null)\ncase \"${(L)out}\" in\n  *\"is on\"*|*enabled*) echo \"On\" ;;\n  *\"is off\"*|*disabled*) echo \"Off\" ;;\n  *) echo \"Unknown\" ;;\nesac"
+    },
+    {
       "id": "security-gatekeeper",
       "name": "Gatekeeper",
       "category": "Security",
@@ -896,6 +1064,48 @@
       ],
       "path": "attributes/security/security-gatekeeper",
       "script": "#!/bin/zsh\n# Adapted from microsoft/shell-intune-samples: macOS/Custom Attributes/Check Gatekeeper Status\n# Copyright (c) Microsoft Corporation. Licensed under the MIT License.\ns=$(/usr/sbin/spctl --status 2>/dev/null)\ncase \"$s\" in\n  *\"assessments enabled\"*)  echo \"On\" ;;\n  *\"assessments disabled\"*) echo \"Off\" ;;\n  *)                        echo \"Unknown\" ;;\nesac"
+    },
+    {
+      "id": "security-guest-account",
+      "name": "Guest Account",
+      "category": "Security",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "Whether the guest user can sign in. CIS recommends Disabled.",
+      "exampleOutput": "Disabled",
+      "minimumOS": "14.0",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "CIS Apple macOS Benchmarks",
+          "url": "https://www.cisecurity.org/benchmark/apple_os"
+        },
+        {
+          "title": "macOS Security Compliance Project (NIST)",
+          "url": "https://github.com/usnistgov/macos_security"
+        }
+      ],
+      "actions": [
+        {
+          "when": "Enabled",
+          "then": "Assign a settings catalog Login Window profile that disables the guest account."
+        },
+        {
+          "when": "Disabled",
+          "then": "Compliant."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/security/security-guest-account",
+      "script": "#!/bin/zsh\nfor f in \"/Library/Managed Preferences/com.apple.MCX.plist\"; do\n  [[ \"$(/usr/bin/defaults read \"$f\" DisableGuestAccount 2>/dev/null)\" == 1 ]] && { echo \"Disabled\"; exit 0; }\ndone\n[[ \"$(/usr/bin/defaults read /Library/Preferences/com.apple.loginwindow GuestEnabled 2>/dev/null)\" == 1 ]] && echo \"Enabled\" || echo \"Disabled\""
     },
     {
       "id": "security-local-admin-count",
@@ -940,6 +1150,136 @@
       "script": "#!/bin/zsh\n# Members of the local admin group, excluding root\nmembers=$(/usr/bin/dscl . -read /Groups/admin GroupMembership 2>/dev/null | /usr/bin/cut -d ' ' -f 2-)\nlist=(${(s: :)members})\nlist=(${list:#root})\necho ${(j:, :)list:-None}"
     },
     {
+      "id": "security-root-account",
+      "name": "Root Account",
+      "category": "Security",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "Whether the root user has a password and can sign in. macOS ships with it disabled, and CIS recommends keeping it that way.",
+      "exampleOutput": "Disabled",
+      "minimumOS": "14.0",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "CIS Apple macOS Benchmarks",
+          "url": "https://www.cisecurity.org/benchmark/apple_os"
+        },
+        {
+          "title": "macOS Security Compliance Project (NIST)",
+          "url": "https://github.com/usnistgov/macos_security"
+        }
+      ],
+      "actions": [
+        {
+          "when": "Enabled",
+          "then": "Investigate who enabled it. Disable it with dsenableroot -d from a remediation, and rotate any shared admin passwords."
+        },
+        {
+          "when": "Disabled",
+          "then": "Compliant."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/security/security-root-account",
+      "script": "#!/bin/zsh\naa=$(/usr/bin/dscl . -read /Users/root AuthenticationAuthority 2>/dev/null)\n[[ \"$aa\" == *ShadowHash* ]] && echo \"Enabled\" || echo \"Disabled\""
+    },
+    {
+      "id": "security-screen-lock",
+      "name": "Screen Lock Policy",
+      "category": "Security",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "The screen saver idle time and password delay enforced by a profile, for example 'Idle 20 min, password immediately'. CIS asks for 20 minutes or less and a password within 5 seconds. Prints Not enforced by profile when no profile sets it.",
+      "exampleOutput": "Idle 15 min, password immediately",
+      "minimumOS": "14.0",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "CIS Apple macOS Benchmarks",
+          "url": "https://www.cisecurity.org/benchmark/apple_os"
+        },
+        {
+          "title": "macOS Security Compliance Project (NIST)",
+          "url": "https://github.com/usnistgov/macos_security"
+        }
+      ],
+      "actions": [
+        {
+          "when": "Not enforced by profile",
+          "then": "Assign a settings catalog profile with Screensaver (idle time) and Ask For Password / Ask For Password Delay."
+        },
+        {
+          "when": "Idle over 20 min or delay over 5 s",
+          "then": "Tighten the profile values."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/security/security-screen-lock",
+      "script": "#!/bin/zsh\n# Profile-enforced values only: device scope, then the signed-in user's scope.\nu=$(/usr/bin/stat -f %Su /dev/console 2>/dev/null)\nget() { local f v\n  for f in \"/Library/Managed Preferences/com.apple.screensaver.plist\" \"/Library/Managed Preferences/$u/com.apple.screensaver.plist\"; do\n    [[ -f \"$f\" ]] || continue\n    v=$(/usr/bin/defaults read \"$f\" \"$1\" 2>/dev/null) && { echo \"$v\"; return; }\n  done; }\nidle=$(get idleTime); ask=$(get askForPassword); delay=$(get askForPasswordDelay)\n[[ -z \"$idle$ask$delay\" ]] && { echo \"Not enforced by profile\"; exit 0; }\nparts=()\n[[ -n \"$idle\" ]] && { (( idle == 0 )) && parts+=\"Idle never\" || parts+=\"Idle $(( idle / 60 )) min\"; }\nif [[ \"$ask\" == 0 ]]; then parts+=\"no password\"\nelif [[ -n \"$delay\" ]]; then (( delay == 0 )) && parts+=\"password immediately\" || parts+=\"password after ${delay} s\"\nelif [[ \"$ask\" == 1 ]]; then parts+=\"password on\"; fi\necho \"${(j:, :)parts}\""
+    },
+    {
+      "id": "security-sharing-services",
+      "name": "Sharing Services On",
+      "category": "Security",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "Lists the sharing services that are turned on: Remote Login (SSH), Screen Sharing, Remote Management, File Sharing, Remote Apple Events, Printer Sharing and Internet Sharing. CIS recommends all off; prints None when they are.",
+      "exampleOutput": "None",
+      "minimumOS": "14.0",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "CIS Apple macOS Benchmarks",
+          "url": "https://www.cisecurity.org/benchmark/apple_os"
+        },
+        {
+          "title": "macOS Security Compliance Project (NIST)",
+          "url": "https://github.com/usnistgov/macos_security"
+        }
+      ],
+      "actions": [
+        {
+          "when": "None",
+          "then": "Compliant."
+        },
+        {
+          "when": "Remote Login / Screen Sharing",
+          "then": "Expected on IT admin Macs. Elsewhere, turn it off with a settings catalog profile or a remediation, and use a static group for the Macs that need it."
+        },
+        {
+          "when": "File Sharing / Internet Sharing",
+          "then": "Rarely needed on a managed Mac. Ask the user, then turn it off. Internet Sharing can bridge the corporate network."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/security/security-sharing-services",
+      "script": "#!/bin/zsh\n# Reports sharing services that are enabled. Read-only.\non=()\nloaded() { /bin/launchctl print \"system/$1\" >/dev/null 2>&1; }\nenabled() { /bin/launchctl print-disabled system 2>/dev/null | /usr/bin/grep -Eq \"\\\"$1\\\" => (enabled|false)\"; }\nloaded com.openssh.sshd && on+=\"Remote Login\"\nloaded com.apple.screensharing && on+=\"Screen Sharing\"\n/usr/bin/pgrep -qx ARDAgent && on+=\"Remote Management\"\nenabled com.apple.smbd && on+=\"File Sharing\"\nloaded com.apple.AEServer && on+=\"Remote Apple Events\"\n/usr/sbin/cupsctl 2>/dev/null | /usr/bin/grep -q '^_share_printers=1' && on+=\"Printer Sharing\"\n[[ \"$(/usr/libexec/PlistBuddy -c 'Print :NAT:Enabled' /Library/Preferences/SystemConfiguration/com.apple.nat.plist 2>/dev/null)\" == (1|true) ]] && on+=\"Internet Sharing\"\n(( ${#on} )) && echo \"${(j:, :)on}\" || echo \"None\""
+    },
+    {
       "id": "security-sip",
       "name": "System Integrity Protection",
       "category": "Security",
@@ -959,9 +1299,117 @@
       ],
       "path": "attributes/security/security-sip",
       "script": "#!/bin/zsh\n/usr/bin/csrutil status 2>/dev/null | /usr/bin/grep -q \"enabled\" && echo \"Enabled\" || echo \"Disabled\""
+    },
+    {
+      "id": "security-ssv",
+      "name": "Signed System Volume",
+      "category": "Security",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "Whether the Signed System Volume (authenticated root) is enabled, so macOS verifies the system volume at boot. Only Disabled if someone turned it off from Recovery. CIS recommends Enabled.",
+      "exampleOutput": "Enabled",
+      "minimumOS": "14.0",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "CIS Apple macOS Benchmarks",
+          "url": "https://www.cisecurity.org/benchmark/apple_os"
+        },
+        {
+          "title": "macOS Security Compliance Project (NIST)",
+          "url": "https://github.com/usnistgov/macos_security"
+        }
+      ],
+      "actions": [
+        {
+          "when": "Disabled",
+          "then": "Treat as a security incident: it requires Recovery access and disabled SIP. Re-enable from Recovery or wipe the Mac."
+        },
+        {
+          "when": "Enabled",
+          "then": "Compliant."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/security/security-ssv",
+      "script": "#!/bin/zsh\nout=$(/usr/bin/csrutil authenticated-root status 2>/dev/null)\ncase \"${(L)out}\" in\n  *enabled*) echo \"Enabled\" ;;\n  *disabled*) echo \"Disabled\" ;;\n  *) echo \"Unknown\" ;;\nesac"
+    },
+    {
+      "id": "security-sudo-timeout",
+      "name": "Sudo Timeout",
+      "category": "Security",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "How long sudo remembers an admin's password, in minutes. CIS recommends 0, so every sudo asks again. Needs root, which Intune provides.",
+      "exampleOutput": "5 min",
+      "minimumOS": "14.0",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "CIS Apple macOS Benchmarks",
+          "url": "https://www.cisecurity.org/benchmark/apple_os"
+        },
+        {
+          "title": "macOS Security Compliance Project (NIST)",
+          "url": "https://github.com/usnistgov/macos_security"
+        }
+      ],
+      "actions": [
+        {
+          "when": "Anything but 0 min",
+          "then": "Deploy a sudoers drop-in (/etc/sudoers.d/) with Defaults timestamp_timeout=0 through a shell script or package."
+        },
+        {
+          "when": "0 min",
+          "then": "Compliant."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/security/security-sudo-timeout",
+      "script": "#!/bin/zsh\n(( EUID == 0 )) || { echo \"Needs root\"; exit 0; }\nt=$(/usr/bin/sudo -V 2>/dev/null | /usr/bin/awk -F': ' '/timestamp timeout/ {print $2; exit}')\n[[ -z \"$t\" ]] && { echo \"Unknown\"; exit 0; }\nm=${t%% *}\n[[ \"$m\" == -* ]] && { echo \"Never expires\"; exit 0; }\nprintf \"%g min\\n\" \"$m\""
     }
   ],
   "packs": [
+    {
+      "id": "cis-baseline",
+      "name": "CIS Benchmark Check",
+      "description": "Reports the automatable recommendations from the CIS Apple macOS Benchmark: updates, firewall, sharing, screen lock, accounts and system integrity. Use it to measure before you enforce. Aligned with CIS, not certified or endorsed by CIS.",
+      "attributes": [
+        "os-version",
+        "os-auto-update",
+        "security-firewall",
+        "security-firewall-stealth",
+        "security-sharing-services",
+        "os-time-sync",
+        "privacy-airdrop",
+        "privacy-siri",
+        "security-gatekeeper",
+        "security-filevault",
+        "security-screen-lock",
+        "security-guest-account",
+        "security-auto-login",
+        "security-root-account",
+        "security-sudo-timeout",
+        "security-sip",
+        "security-ssv"
+      ]
+    },
     {
       "id": "developer-macs",
       "name": "Developer Macs",

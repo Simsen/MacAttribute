@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "security-root-account",
+  "name": "Root Account",
+  "category": "Security",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Whether the root user has a password and can sign in. macOS ships with it disabled, and CIS recommends keeping it that way.",
+  "exampleOutput": "Disabled",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "preview",
+  "references": [
+    {
+      "title": "CIS Apple macOS Benchmarks",
+      "url": "https://www.cisecurity.org/benchmark/apple_os"
+    },
+    {
+      "title": "macOS Security Compliance Project (NIST)",
+      "url": "https://github.com/usnistgov/macos_security"
+    }
+  ],
+  "actions": [
+    {
+      "when": "Enabled",
+      "then": "Investigate who enabled it. Disable it with dsenableroot -d from a remediation, and rotate any shared admin passwords."
+    },
+    {
+      "when": "Disabled",
+      "then": "Compliant."
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Initial release."
+    }
+  ]
+}

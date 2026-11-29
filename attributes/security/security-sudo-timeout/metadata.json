@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "security-sudo-timeout",
+  "name": "Sudo Timeout",
+  "category": "Security",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "How long sudo remembers an admin's password, in minutes. CIS recommends 0, so every sudo asks again. Needs root, which Intune provides.",
+  "exampleOutput": "5 min",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "preview",
+  "references": [
+    {
+      "title": "CIS Apple macOS Benchmarks",
+      "url": "https://www.cisecurity.org/benchmark/apple_os"
+    },
+    {
+      "title": "macOS Security Compliance Project (NIST)",
+      "url": "https://github.com/usnistgov/macos_security"
+    }
+  ],
+  "actions": [
+    {
+      "when": "Anything but 0 min",
+      "then": "Deploy a sudoers drop-in (/etc/sudoers.d/) with Defaults timestamp_timeout=0 through a shell script or package."
+    },
+    {
+      "when": "0 min",
+      "then": "Compliant."
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Initial release."
+    }
+  ]
+}

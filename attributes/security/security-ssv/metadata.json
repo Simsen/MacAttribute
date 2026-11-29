@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "security-ssv",
+  "name": "Signed System Volume",
+  "category": "Security",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Whether the Signed System Volume (authenticated root) is enabled, so macOS verifies the system volume at boot. Only Disabled if someone turned it off from Recovery. CIS recommends Enabled.",
+  "exampleOutput": "Enabled",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "preview",
+  "references": [
+    {
+      "title": "CIS Apple macOS Benchmarks",
+      "url": "https://www.cisecurity.org/benchmark/apple_os"
+    },
+    {
+      "title": "macOS Security Compliance Project (NIST)",
+      "url": "https://github.com/usnistgov/macos_security"
+    }
+  ],
+  "actions": [
+    {
+      "when": "Disabled",
+      "then": "Treat as a security incident: it requires Recovery access and disabled SIP. Re-enable from Recovery or wipe the Mac."
+    },
+    {
+      "when": "Enabled",
+      "then": "Compliant."
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Initial release."
+    }
+  ]
+}

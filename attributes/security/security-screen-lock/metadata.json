@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "security-screen-lock",
+  "name": "Screen Lock Policy",
+  "category": "Security",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "The screen saver idle time and password delay enforced by a profile, for example 'Idle 20 min, password immediately'. CIS asks for 20 minutes or less and a password within 5 seconds. Prints Not enforced by profile when no profile sets it.",
+  "exampleOutput": "Idle 15 min, password immediately",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "preview",
+  "references": [
+    {
+      "title": "CIS Apple macOS Benchmarks",
+      "url": "https://www.cisecurity.org/benchmark/apple_os"
+    },
+    {
+      "title": "macOS Security Compliance Project (NIST)",
+      "url": "https://github.com/usnistgov/macos_security"
+    }
+  ],
+  "actions": [
+    {
+      "when": "Not enforced by profile",
+      "then": "Assign a settings catalog profile with Screensaver (idle time) and Ask For Password / Ask For Password Delay."
+    },
+    {
+      "when": "Idle over 20 min or delay over 5 s",
+      "then": "Tighten the profile values."
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Initial release."
+    }
+  ]
+}

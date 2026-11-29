@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "os-time-sync",
+  "name": "Network Time",
+  "category": "Operating System",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Whether the clock is set automatically, and from which server. Wrong time breaks Kerberos, certificates and log correlation. CIS recommends On.",
+  "exampleOutput": "On (time.apple.com)",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "preview",
+  "references": [
+    {
+      "title": "CIS Apple macOS Benchmarks",
+      "url": "https://www.cisecurity.org/benchmark/apple_os"
+    },
+    {
+      "title": "macOS Security Compliance Project (NIST)",
+      "url": "https://github.com/usnistgov/macos_security"
+    }
+  ],
+  "actions": [
+    {
+      "when": "Off",
+      "then": "Assign a settings catalog Time Server profile, or turn it on with systemsetup -setusingnetworktime on."
+    },
+    {
+      "when": "On",
+      "then": "Compliant. Use your own NTP server in the profile if policy requires it."
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Initial release."
+    }
+  ]
+}

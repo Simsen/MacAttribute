@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "os-auto-update",
+  "name": "Automatic Updates",
+  "category": "Operating System",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Checks the five automatic update settings CIS expects (check, download, install macOS updates, security responses and system files, and App Store app updates). Settings from a profile win over local ones. Prints All on, or which are off.",
+  "exampleOutput": "All on",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "preview",
+  "references": [
+    {
+      "title": "CIS Apple macOS Benchmarks",
+      "url": "https://www.cisecurity.org/benchmark/apple_os"
+    },
+    {
+      "title": "macOS Security Compliance Project (NIST)",
+      "url": "https://github.com/usnistgov/macos_security"
+    }
+  ],
+  "actions": [
+    {
+      "when": "Off: …",
+      "then": "Set the missing keys with a settings catalog Software Update profile, or move to declarative software update enforcement with a deadline."
+    },
+    {
+      "when": "All on",
+      "then": "Compliant. Pair with OS Version to see which Macs are actually on the latest release."
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Initial release."
+    }
+  ]
+}

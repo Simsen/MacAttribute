@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "security-sharing-services",
+  "name": "Sharing Services On",
+  "category": "Security",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Lists the sharing services that are turned on: Remote Login (SSH), Screen Sharing, Remote Management, File Sharing, Remote Apple Events, Printer Sharing and Internet Sharing. CIS recommends all off; prints None when they are.",
+  "exampleOutput": "None",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "preview",
+  "references": [
+    {
+      "title": "CIS Apple macOS Benchmarks",
+      "url": "https://www.cisecurity.org/benchmark/apple_os"
+    },
+    {
+      "title": "macOS Security Compliance Project (NIST)",
+      "url": "https://github.com/usnistgov/macos_security"
+    }
+  ],
+  "actions": [
+    {
+      "when": "None",
+      "then": "Compliant."
+    },
+    {
+      "when": "Remote Login / Screen Sharing",
+      "then": "Expected on IT admin Macs. Elsewhere, turn it off with a settings catalog profile or a remediation, and use a static group for the Macs that need it."
+    },
+    {
+      "when": "File Sharing / Internet Sharing",
+      "then": "Rarely needed on a managed Mac. Ask the user, then turn it off. Internet Sharing can bridge the corporate network."
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Initial release."
+    }
+  ]
+}

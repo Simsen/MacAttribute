@@ -27,7 +27,7 @@ async function demoMode() {
   ok($("demobanner").style.display === "", "demo banner shown");
   // library
   ok(qa(".item").length === MACATTRIBUTE_LIBRARY.attributes.length, "library lists every attribute");
-  type($("q"), "filevault"); ok(qa(".item").length === 1, "search filters to 1"); type($("q"), "");
+  type($("q"), "stealth"); ok(qa(".item").length === 1, "search filters to 1"); type($("q"), "");
   { const l = $("list"), it = qa("#list .item"); const r15 = it[14].getBoundingClientRect(), r16 = it[15].getBoundingClientRect(), lb = l.getBoundingClientRect();
     ok(l.scrollHeight > l.clientHeight && r15.bottom <= lb.bottom + 1 && r16.top >= lb.bottom - 30, "library shows 15 attributes, then scrolls"); }
   click(qs('.item[data-id="security-filevault"]')); ok(qs("#detail .actbox") && txt("detail").includes("What to do with the result") && txt("detail").includes("Disk encryption"), "attribute page shows result guidance");

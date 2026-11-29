@@ -38,6 +38,11 @@
         "mdm-bootstrap-token": r() < .9 ? "Escrowed" : "Not escrowed", "identity-mdm-managed-user": user, "hardware-ram": pick([8, 16, 16, 24, 32]),
         "apps-defender-running": r() < .92 ? "Running" : "Not running: wdavdaemon_enterprise", "identity-user-admin": admins ? "Admin" : "Standard",
         "apps-edge": pick(["158.0.4370.45", "158.0.4370.45", "157.0.4356.62"]), "apps-onedrive": pick(["26.213.1101", "26.201.1022"]),
+        "security-firewall-stealth": r() < .6 ? "On" : "Off", "security-sharing-services": r() < .75 ? "None" : pick(["Remote Login", "Screen Sharing", "File Sharing", "Remote Login, Screen Sharing"]),
+        "os-auto-update": r() < .7 ? "All on" : pick(["Off: Install macOS updates", "Off: App Store apps", "Off: Install macOS updates, App Store apps"]),
+        "security-screen-lock": r() < .8 ? "Idle 15 min, password immediately" : "Not enforced by profile", "security-guest-account": r() < .95 ? "Disabled" : "Enabled",
+        "security-auto-login": r() < .97 ? "Off" : "On (" + user + ")", "security-root-account": "Disabled", "security-sudo-timeout": r() < .3 ? "0 min" : "5 min",
+        "os-time-sync": r() < .95 ? "On (time.apple.com)" : "Off", "security-ssv": "Enabled",
         "certs-expiry": "2027-0" + (1 + Math.floor(r() * 9)) + "-1" + Math.floor(r() * 9) + "T09:00:00Z",
       },
     };
