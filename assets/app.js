@@ -151,16 +151,15 @@ function renderLib() {
   const rows = libRows();
   if (rows.length && !rows.some(a => a.id === S.sel)) S.sel = rows[0].id;
   const n = S.picked.size;
-  $("bulk").innerHTML = n ? `<div class="bulk"><b>${n} selected</b><button class="linkbtn" data-act="pickall">Select all ${rows.length} shown</button><button class="linkbtn" data-act="pickclear">Clear</button><span class="grow"></span>
-    <button class="btn sm" data-act="bulkdl">Export bundle</button><button class="btn sm primary" data-act="bulkdeploy">Deploy ${n}…</button></div>` : "";
-  $("list").innerHTML = rows.map(a => `<div class="item${a.id === S.sel ? " sel" : ""}" data-id="${a.id}">
+  $("list").innerHTML = rows.map(a => `<div class="item${a.id === S.sel && (!n || S.peek) ? " sel" : ""}${S.picked.has(a.id) ? " picked" : ""}" data-id="${a.id}">
     <input type="checkbox" data-pick="${a.id}" ${S.picked.has(a.id) ? "checked" : ""} aria-label="Select ${esc(a.name)}">
     <div class="body"><div class="t">${esc(a.name)}<span class="grow"></span>${depPill(a.id)}<span class="pill type">${a.type}</span></div>
     <div class="d">${esc(a.desc)}</div></div></div>`).join("") || `<div class="hint">No attributes match.</div>`;
+  if (n && !S.peek) { renderSelection(rows); return; }
   const a = byId(S.sel);
   if (!rows.length || !a) { $("detail").innerHTML = `<div class="hint">Nothing selected.</div>`; return; }
   const d = depByLib(a.id);
-  $("detail").innerHTML = `
+  $("detail").innerHTML = (n ? `<button class="linkbtn back" data-act="selback">← Back to selection (${n})</button>` : "") + `
     <h3>${esc(a.name)}</h3>
     <div class="meta"><span class="pill blue">${esc(a.cat)}</span><span class="pill type">${a.type}</span><span class="pill">${a.ctx === "user" ? "User context" : "Runs as root"}</span><span class="pill">v${a.ver}</span>${a.status !== "stable" ? `<span class="pill warn">${esc(a.status)}</span>` : ""}${depPill(a.id)}</div>
     <p>${esc(a.desc)}</p>
@@ -169,6 +168,29 @@ function renderLib() {
     <div class="actions"><button class="btn" data-act="dl" data-id="${a.id}">Download</button><button class="btn" data-act="test" data-id="${a.id}">Test on this Mac…</button><button class="btn" data-act="customize" data-id="${a.id}">Customize</button>
       <button class="btn primary" data-act="deploy1" data-id="${a.id}">${d ? (hasUpdate(d) ? `Update to v${a.ver}…` : "Redeploy…") : "Deploy to Intune…"}</button></div>
     <section style="margin-top:18px"><h2>Version history</h2><ul class="versions">${a.changelog.map(c => `<li><b>v${esc(c.version)}</b> <span>${esc(c.date)}</span><br>${esc(c.changes)}</li>`).join("")}</ul></section>`;
+}
+
+/* Right pane while several attributes are ticked: review them and deploy or export together */
+function renderSelection(rows) {
+  const sel = [...S.picked].map(byId).filter(Boolean), n = sel.length;
+  const count = k => sel.filter(k).length;
+  const types = ["string", "integer", "date"].map(t => [t, count(a => a.type === t)]).filter(x => x[1]).map(([t, c]) => `${c} ${t}`).join(" · ");
+  const user = count(a => a.ctx === "user"), inT = count(a => depByLib(a.id)), upd = count(a => { const d = depByLib(a.id); return d && hasUpdate(d); }),
+    pre = count(a => a.status !== "stable"), unpicked = rows.filter(a => !S.picked.has(a.id)).length;
+  $("detail").innerHTML = `
+    <div class="selhead"><div><h3>${n} attribute${n > 1 ? "s" : ""} selected</h3>
+      <div class="hint">Review the scripts, then deploy them together with one assignment or export them as a bundle.</div></div>
+      <button class="linkbtn" data-act="pickclear">Clear</button></div>
+    <div class="meta"><span class="pill type">${types}</span>${user ? `<span class="pill">${user} in user context</span>` : ""}${inT ? `<span class="pill good">${inT} already in tenant</span>` : ""}${upd ? `<span class="pill warn">${upd} update${upd > 1 ? "s" : ""} available</span>` : ""}${pre ? `<span class="pill warn">${pre} preview</span>` : ""}</div>
+    <ul class="sellist">${sel.map(a => { const open = S.selOpen === a.id; return `<li class="${open ? "open" : ""}">
+      <div class="selrow"><button class="selname" data-act="selopen" data-id="${a.id}" aria-expanded="${open}"><span class="chev">${open ? "▾" : "▸"}</span>${esc(a.name)}</button>
+        <span class="grow"></span>${depPill(a.id)}<span class="pill type">${a.type}</span><span class="pill">${a.ctx === "user" ? "User" : "Root"}</span><span class="pill">v${a.ver}</span>
+        <button class="iconbtn" data-act="unpick" data-id="${a.id}" title="Remove from selection" aria-label="Remove ${esc(a.name)}">×</button></div>
+      ${open ? `<p>${esc(a.desc)}</p><div class="code"><div class="bar"><span>${esc(a.path)}/script.zsh</span><button class="copy" data-copy="${esc(a.script)}">Copy</button></div><pre>${esc(a.script)}</pre></div>` : ""}
+    </li>`; }).join("")}</ul>
+    ${unpicked ? `<button class="linkbtn" data-act="pickall">+ Add all ${rows.length} shown</button>` : ""}
+    <div class="selfoot"><button class="btn" data-act="bulkdl">Export bundle</button>
+      <button class="btn primary big" data-act="bulkdeploy">Deploy ${n} to Intune…</button></div>`;
 }
 
 /* ================= builder ================= */
@@ -625,8 +647,8 @@ document.addEventListener("click", e => {
   if (t.closest("#signout")) { signOut(); return; }
   if (t === $("scrim")) { closeModal(); return; }
   const cat = t.closest("[data-cat]"); if (cat) { S.cat = cat.dataset.cat; renderLib(); return; }
-  const pk = t.closest("[data-pick]"); if (pk) { pk.checked ? S.picked.add(pk.dataset.pick) : S.picked.delete(pk.dataset.pick); renderLib(); return; }
-  const it = t.closest(".item[data-id]"); if (it && !t.closest("button")) { S.sel = it.dataset.id; renderLib(); return; }
+  const pk = t.closest("[data-pick]"); if (pk) { pk.checked ? S.picked.add(pk.dataset.pick) : S.picked.delete(pk.dataset.pick); S.peek = false; renderLib(); return; }
+  const it = t.closest(".item[data-id]"); if (it && !t.closest("button")) { S.sel = it.dataset.id; S.peek = S.picked.size > 0; renderLib(); return; }
   const bm = t.closest("#bmode button"); if (bm) { B.mode = bm.dataset.m; [...$("bmode").children].forEach(x => x.classList.toggle("on", x === bm));
     $("m-tpl").style.display = B.mode === "tpl" ? "" : "none"; $("m-jamf").style.display = B.mode === "jamf" ? "" : "none"; B.nameTouched = false;
     if (B.mode === "tpl") renderFields(); else { $("bnm").value = ""; gen(); } return; }
@@ -655,7 +677,10 @@ document.addEventListener("click", e => {
       Graph.saveClient(c, tn); closeModal(); signIn(); break; }
     case "reload": loadDeployed(); break;
     case "pickall": libRows().forEach(x => S.picked.add(x.id)); renderLib(); break;
-    case "pickclear": S.picked.clear(); renderLib(); break;
+    case "pickclear": S.picked.clear(); S.peek = false; renderLib(); break;
+    case "selback": S.peek = false; renderLib(); break;
+    case "selopen": S.selOpen = S.selOpen === t.dataset.id ? null : t.dataset.id; renderLib(); break;
+    case "unpick": S.picked.delete(t.dataset.id); if (S.selOpen === t.dataset.id) S.selOpen = null; renderLib(); break;
     case "bulkdl": bundle([...S.picked].map(byId), "macattribute-bundle.json"); toast("Exported " + S.picked.size + " attributes with scripts and metadata"); break;
     case "bulkdeploy": openDeploy([...S.picked].map(byId)); break;
     case "dl": download(a.id + ".zsh", a.script + "\n"); download(a.id + ".metadata.json", JSON.stringify(metaOf(a), null, 2) + "\n", "application/json"); break;
