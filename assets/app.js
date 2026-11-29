@@ -10,6 +10,7 @@ const ICON = {
   pack: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.7 5 7.7-5"/><path d="m7.5 4.27 9 5.15"/>',
   cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m9 15 2 2 4-4"/>',
   chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
   out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
 };
@@ -58,7 +59,8 @@ function writeAccess() {
   return S.tenant && S.tenant.needsWriteConsent && S.tenant.needsWriteConsent() ? S.tenant.consentWrite() : Promise.resolve();
 }
 async function connect(provider) {
-  S.tenant = provider; S.deployed = null; S.run.clear(); S.dsel = null;
+  S.tenant = provider; S.deployed = null; S.run.clear(); S.dsel = null; S.org = null; S.acctOpen = false;
+  if (provider.organization) provider.organization().then(o => { if (S.tenant === provider) { S.org = o; renderAuth(); } }, () => {});
   renderAuth(); renderNav(); renderLib(); renderPacks();
   await loadDeployed();
 }
@@ -106,11 +108,18 @@ function go(v) {
   rerenderTenantViews();
 }
 function renderAuth() {
-  const a = S.tenant && S.tenant.account;
+  const a = S.tenant && S.tenant.account, demo = S.tenant && S.tenant.kind === "demo", o = S.org;
   $("auth").innerHTML = a
-    ? `<div class="conn"><span class="dot"></span><div class="txt"><div class="l1">${S.tenant.kind === "demo" ? "Demo tenant" : "Connected to Intune"}</div><div class="l2">${esc(a.username)}${S.tenant.kind === "demo" ? " · sample data" : ""}</div></div><button class="iconbtn" id="signout" title="Sign out" aria-label="Sign out">${svg("out")}</button></div>`
+    ? `<div class="acct"><button class="conn" id="acctbtn" aria-haspopup="true" aria-expanded="${!!S.acctOpen}" title="${esc(o ? o.name + " · " + o.domain : a.username)}">
+        <span class="dot"></span><span class="txt"><span class="l1">${esc(o ? o.name : demo ? "Demo tenant" : "Connected to Intune")}</span><span class="l2">${esc(o && o.domain ? o.domain : a.username)}</span></span>${svg("chev")}</button>
+      ${S.acctOpen ? `<div class="acctmenu" role="menu">
+        <div class="am-head"><div class="am-org">${esc(o ? o.name : demo ? "Demo tenant" : "Your tenant")}</div>${o && o.domain ? `<div class="am-dom">${esc(o.domain)}</div>` : ""}</div>
+        <dl class="am-kv"><dt>Tenant ID</dt><dd><code>${esc(o ? o.id : a.tenant)}</code><button class="copy" data-copy="${esc(o ? o.id : a.tenant)}">Copy</button></dd>
+          <dt>Signed in as</dt><dd>${esc(a.username)}</dd>${demo ? `<dt>Data</dt><dd>Sample data, nothing is sent to Intune</dd>` : ""}</dl>
+        <div class="am-act"><button class="btn sm" data-act="signin">${demo ? "Sign in to your own tenant" : "Switch account"}</button><button class="btn sm" id="signout">${svg("out")}${demo ? "Leave demo" : "Sign out"}</button></div>
+      </div>` : ""}</div>`
     : `<button class="btn primary" data-act="signin">Sign in to Intune</button>`;
-  $("demobanner").style.display = S.tenant && S.tenant.kind === "demo" ? "" : "none";
+  $("demobanner").style.display = demo ? "" : "none";
 }
 function needSignIn(what) {
   return `<div class="empty"><div class="big">Sign in to see ${what}</div>
@@ -678,6 +687,8 @@ document.addEventListener("click", e => {
   const t = e.target;
   const cp = t.closest("[data-copy]"); if (cp) { copyText(cp.getAttribute("data-copy"), cp); return; }
   const nav = t.closest("nav.tabs button"); if (nav) { go(nav.dataset.v); return; }
+  if (t.closest("#acctbtn")) { S.acctOpen = !S.acctOpen; renderAuth(); return; }
+  if (S.acctOpen && !t.closest(".acctmenu [data-copy]")) { S.acctOpen = false; renderAuth(); }
   if (t.closest("#signout")) { signOut(); return; }
   if (t === $("scrim")) { closeModal(); return; }
   const cat = t.closest("[data-cat]"); if (cat) { S.cat = cat.dataset.cat; renderLib(); return; }
@@ -784,7 +795,7 @@ document.addEventListener("change", e => {
   else if (id === "savedview") { F.view = e.target.value; F.sortK = null; F.editing = false; renderFleet(); }
   else if (id === "jamffile" && e.target.files[0]) e.target.files[0].text().then(t => { $("jamfin").value = t; B.nameTouched = false; gen(); });
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { if (S.acctOpen) { S.acctOpen = false; renderAuth(); } closeModal(); } });
 $("jamfex").addEventListener("click", () => { $("jamfin").value = $("jamf-example").textContent; B.nameTouched = false; gen(); });
 $("bcopy").addEventListener("click", e => copyText(B.script, e.target));
 $("bdl").addEventListener("click", () => { const a = builderAttr(); download(B.file, B.script + "\n"); download(B.file.replace(/\.zsh$/, "") + ".metadata.json", JSON.stringify(metaOf(a), null, 2) + "\n", "application/json"); });

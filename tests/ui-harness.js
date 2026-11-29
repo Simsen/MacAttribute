@@ -23,7 +23,7 @@ async function run() {
 
 async function demoMode() {
   ok(qa("nav.tabs button").length === 5, "5 nav cards");
-  await wait(() => txt("auth").includes("Demo tenant"), "demo connect");
+  await wait(() => !!$("acctbtn") && txt("auth").includes("Contoso (demo)"), "demo connect");
   ok($("demobanner").style.display === "", "demo banner shown");
   // library
   ok(qa(".item").length === 18, "library lists 18");
@@ -113,14 +113,13 @@ async function demoMode() {
   click(qs('[data-act="fcsv"]')); ok(__dl.some(d => d.startsWith("fleet-my-audit")), "fleet csv");
   click(qs('[data-act="delview"]')); ok($("savedview").value === "All deployed attributes", "view deleted → default view");
   // sign out gates tenant views
-  click($("signout")); await sleep(50); ok(txt("fleetbody").includes("Sign in"), "signed out gates fleet");
+  click($("acctbtn")); ok(txt("auth").includes("Contoso (demo)"), "demo account menu"); click($("signout")); await sleep(50); ok(txt("fleetbody").includes("Sign in"), "signed out gates fleet");
 }
 
 async function graphMode() {
   const S = window.__STUB, calls = S.calls, BASE = "https://graph.microsoft.com/beta/deviceManagement/deviceCustomAttributeShellScripts";
-  try { await wait(() => txt("auth").includes("Connected to Intune"), "graph connect", 10000); }
+  try { await wait(() => !!$("acctbtn") && MacAttributeApp.S.tenant && MacAttributeApp.S.tenant.kind === "graph", "graph connect", 10000); }
   catch (e) { throw new Error(e.message + ` [stub=${!!window.__STUB} graph=${!!window.MacAttributeGraph} configured=${window.MacAttributeGraph && window.MacAttributeGraph.configured()} msalCfg=${!!window.__STUB.msalConfig} auth="${txt("auth").slice(0, 40)}" toast="${txt("toast")}"]`); }
-  ok(txt("auth").includes("admin@contoso.com"), "account shown");
   ok(S.msalConfig.auth.clientId === "11111111-2222-3333-4444-555555555555" && S.msalConfig.auth.authority.endsWith("/organizations"), "msal config");
   ok($("demobanner").style.display === "none", "no demo banner");
   click(qs('nav [data-v="deploy"]'));
@@ -129,6 +128,10 @@ async function graphMode() {
   ok(calls.some(c => c.url === BASE + "/s-1?$expand=assignments"), "per-item GET with assignments");
   ok(calls.some(c => c.url.includes("directoryObjects/getByIds") && c.body.types[0] === "group"), "group names resolved");
   ok(S.tokens.every(t => !t.includes("ReadWrite")), "only read scopes so far");
+  await wait(() => txt("auth").includes("Contoso") && txt("auth").includes("contoso.com"), "org name + default domain in header");
+  ok(document.querySelector("header").lastElementChild.classList.contains("gh-link"), "GitHub link is right-most in the header");
+  click($("acctbtn")); ok(txt("auth").includes("tenant-1") && txt("auth").includes("admin@contoso.com") && $("signout") && txt("auth").includes("Switch account"), "account menu: tenant ID, user, switch, sign out");
+  document.body.click(); ok(!qs(".acctmenu"), "account menu closes on outside click");
   const fv = qa("[data-dsel]").find(r => r.textContent.includes("FileVault"));
   ok(fv.textContent.includes("All Macs") && fv.textContent.includes("− Shared Kiosk Macs"), "assignments mapped incl. exclusion");
   ok(fv.textContent.includes("→ v1.0.1"), "library marker parsed → update available");

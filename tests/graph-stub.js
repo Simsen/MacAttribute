@@ -71,6 +71,7 @@
       if (body.customAttributeType === "bogus") return json(400, { error: { code: "BadRequest", message: JSON.stringify({ Message: "Invalid type - Operation ID (for customer support): 123" }) } });
       const s = Object.assign({ id: "new-" + (++n), assignments: [], lastModifiedDateTime: new Date().toISOString() }, body); DB.push(s); return json(201, s);
     }
+    if (url.includes("/v1.0/organization")) return json(200, { value: [{ id: "tenant-1", displayName: "Contoso", verifiedDomains: [{ name: "contoso.onmicrosoft.com", isDefault: false, isInitial: true }, { name: "contoso.com", isDefault: true }] }] });
     if (url.includes("/v1.0/directoryObjects/getByIds")) return json(200, { value: groups.filter(g => body.ids.includes(g.id)) });
     if (url.includes("/v1.0/groups")) {
       const q = decodeURIComponent((url.match(/displayName:([^"]*)"/) || [])[1] || "").toLowerCase();

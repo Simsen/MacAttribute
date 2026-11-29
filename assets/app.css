@@ -292,3 +292,21 @@
 .alist .dname{width:100%}
 .alist .arow{align-items:stretch}
 .alist .atop{padding:0;border:0}
+/* account chip + menu (left of the GitHub link, like the other Simsen tools) */
+.acct{position:relative}
+.acct .conn{cursor:pointer;font:inherit;color:inherit;text-align:left;padding:6px 10px 6px 12px}
+.acct .conn .txt{display:flex;flex-direction:column}
+.acct .conn svg{width:14px;height:14px;fill:none;stroke:var(--muted-fg);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.acct .conn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.acct .conn .l1{font-size:12px;font-weight:600}
+.acct .conn .l2{font-size:11px}
+.acctmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:320px;background:var(--card);border:1px solid var(--border-strong);border-radius:.75rem;box-shadow:var(--shadow-lift);padding:14px}
+.am-head{padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.am-org{font-weight:600;font-size:15px}
+.am-dom{color:var(--muted-fg);font-size:13px;margin-top:2px}
+.am-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 12px;font-size:12px}
+.am-kv dt{color:var(--muted-fg)}
+.am-kv dd{margin:0;display:flex;gap:6px;align-items:center;min-width:0;overflow-wrap:anywhere}
+.am-kv code{font-family:var(--mono);font-size:11px}
+.am-act{display:flex;gap:8px;justify-content:flex-end}
+.am-act .btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-2px;margin-right:4px}

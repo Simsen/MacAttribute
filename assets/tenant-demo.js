@@ -75,6 +75,7 @@
     kind: "demo",
     account: { name: "Demo admin", username: "admin@contoso.onmicrosoft.com", tenant: "demo", label: "Demo tenant · sample data" },
     async signOut() {},
+    async organization() { await delay(); return { id: "00000000-0000-0000-0000-000000000000", name: "Contoso (demo)", domain: "contoso.onmicrosoft.com" }; },
     async list() { await delay(); return clone(ATTRS).sort((a, b) => a.displayName.localeCompare(b.displayName)); },
     async runStates(tid) {
       await delay();

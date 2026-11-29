@@ -25,6 +25,7 @@
     "https://graph.microsoft.com/DeviceManagementScripts.Read.All",
     "https://graph.microsoft.com/DeviceManagementManagedDevices.Read.All",
     "https://graph.microsoft.com/Group.Read.All",
+    "https://graph.microsoft.com/User.Read", // organization name + domains for the header
   ];
   const WRITE_SCOPES = ["https://graph.microsoft.com/DeviceManagementScripts.ReadWrite.All"];
   const LS_CLIENT = "macattribute.clientId", LS_TENANT = "macattribute.tenantId";
@@ -182,6 +183,12 @@
     get account() {
       return account && { name: account.name || account.username, username: account.username, tenant: account.tenantId,
         label: (account.username || "").split("@")[1] || account.tenantId };
+    },
+    async organization() {
+      const r = await call("GET", "/v1.0/organization?$select=id,displayName,verifiedDomains");
+      const o = (r.value || [])[0]; if (!o) return null;
+      const doms = o.verifiedDomains || [];
+      return { id: o.id, name: o.displayName, domain: (doms.find(d => d.isDefault) || doms.find(d => d.isInitial) || {}).name || "" };
     },
     async signOut() { const a = account; account = null; await msal.logoutRedirect({ account: a }); },
 
