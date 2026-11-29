@@ -746,7 +746,7 @@ document.addEventListener("click", e => {
   if (S.acctOpen && !t.closest(".acctmenu [data-copy]")) { S.acctOpen = false; renderAuth(); }
   if (t.closest("#signout")) { signOut(); return; }
   if (t === $("scrim")) { closeModal(); return; }
-  const cat = t.closest("[data-cat]"); if (cat) { S.cat = cat.dataset.cat; renderLib(); return; }
+  const cat = t.closest("[data-cat]"); if (cat) { S.cat = cat.dataset.cat; renderLib(); $("list").scrollTop = 0; return; }
   const pk = t.closest("[data-pick]"); if (pk) { pk.checked ? S.picked.add(pk.dataset.pick) : S.picked.delete(pk.dataset.pick); S.peek = false; renderLib(); return; }
   const it = t.closest(".item[data-id]"); if (it && !t.closest("button")) { S.sel = it.dataset.id; S.peek = S.picked.size > 0; renderLib(); return; }
   const bm = t.closest("#bmode button"); if (bm) { B.mode = bm.dataset.m; [...$("bmode").children].forEach(x => x.classList.toggle("on", x === bm));
@@ -837,7 +837,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("input", e => {
   const id = e.target.id;
-  if (id === "q") renderLib();
+  if (id === "q") { renderLib(); $("list").scrollTop = 0; }
   else if (e.target.dataset.f !== undefined || id === "jamfin") gen();
   else if (id === "bnm") B.nameTouched = true;
   else if (id === "tout") checkOutput();
