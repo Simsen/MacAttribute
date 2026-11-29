@@ -90,6 +90,23 @@ async function demoMode() {
   ok(true, "remove");
   // packs
   click(qs('nav [data-v="packs"]')); ok(qa("#packlist .card").length === 5, "5 packs");
+  ok(qa("#packlist .packrow").every(r => r.querySelector(".pkstat") && r.querySelector(".pkbar")), "each pack row shows deploy status + progress");
+  const sec = qa("#packlist .packrow").find(r => r.textContent.includes("Security Essentials"));
+  ok(sec.querySelectorAll(".pkchip.dep, .pkchip.upd").length > 0, "deployed attributes highlighted in pack");
+  const partial = qa("#packlist .packrow").find(r => r.querySelector('[data-only="missing"]'));
+  ok(!!partial, "a partly deployed pack offers Deploy N missing");
+  const nMiss = partial.querySelectorAll(".pkchip:not(.dep):not(.upd)").length;
+  ok(partial.querySelector('[data-only="missing"]').textContent.includes(nMiss + " missing"), "missing count on button");
+  click(partial.querySelector('[data-only="missing"]')); ok(qa(".dname").length === nMiss, "Deploy missing only offers the missing ones"); click(qs('[data-act="close"]'));
+  // bulk deploy with no groups must not touch existing assignments
+  const exD = MacAttributeApp.S.deployed.find(d => d.libId && d.libId !== "os-version" && d.include.length), fvBefore = JSON.stringify(exD.include);
+  click(qs('nav [data-v="library"]')); click(qs('[data-act="pickclear"]') || document.body); click(qs('[data-pick="' + exD.libId + '"]')); click(qs('[data-pick="os-version"]'));
+  click(qs('[data-act="bulkdeploy"]')); await wait(() => qa("[data-gpadd]").length > 0, "bulk groups");
+  click($("dconfirm")); click($("dgo")); await wait(() => qa("#dbody .prog li.ok").length === 2, "bulk no-group deploy");
+  ok(txt("dbody").includes("assignments unchanged"), "bulk redeploy reports assignments unchanged");
+  click(qs('[data-act="deploydone"]')); await wait(() => MacAttributeApp.S.deployed && MacAttributeApp.S.deployed.some(d => d.libId === "os-version"), "reloaded");
+  ok(JSON.stringify(MacAttributeApp.S.deployed.find(d => d.libId === exD.libId).include) === fvBefore && fvBefore !== "[]", "existing assignments kept on bulk redeploy");
+  click(qs('nav [data-v="packs"]'));
   click(qs('[data-act="packreview"]')); ok(qa("#dialog pre").length >= 2, "pack review"); click(qs('[data-act="close"]'));
   // builder + jamf
   click(qs('nav [data-v="builder"]')); ok(txt("bout").includes("PlistBuddy"), "template generates");

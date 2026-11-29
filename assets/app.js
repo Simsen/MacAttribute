@@ -291,10 +291,29 @@ function builderAttr() {
 
 /* ================= packs ================= */
 function renderPacks() {
-  $("packlist").innerHTML = PACKS.map(p => { const dn = p.ids.filter(depByLib).length; return `<div class="card"><h3>${esc(p.n)}<span class="grow"></span><span class="pill blue">${p.ids.length} attributes</span></h3>
-  <p>${esc(p.d)}</p><ul>${p.ids.map(i => `<li>${esc(byId(i)?.name)} ${depPill(i)}</li>`).join("")}</ul>
-  <div class="actions"><button class="btn" data-act="packreview" data-p="${p.id}">Review scripts</button><button class="btn" data-act="packdl" data-p="${p.id}">Export</button>
-  <button class="btn primary" data-act="packdeploy" data-p="${p.id}">${dn === p.ids.length ? "Redeploy…" : "Deploy pack…"}</button></div></div>`; }).join("");
+  const signed = !!(S.tenant && S.deployed);
+  $("packlist").innerHTML = PACKS.map(p => {
+    const n = p.ids.length, dep = p.ids.filter(depByLib), dn = dep.length, upd = dep.filter(i => hasUpdate(depByLib(i))).length, missing = n - dn;
+    const status = !signed ? `<span class="pill blue">${n} attributes</span>`
+      : dn === n ? `<span class="pkstat done">✓ All ${n} deployed</span>`
+      : dn ? `<span class="pkstat part">${dn} of ${n} deployed</span>` : `<span class="pkstat none">Not deployed</span>`;
+    const chips = p.ids.map(i => { const a = byId(i), d = depByLib(i);
+      if (!signed || !d) return `<span class="pkchip">${esc(a?.name)}</span>`;
+      return hasUpdate(d) ? `<span class="pkchip upd" title="Tenant runs v${esc(d.libVer)}, library has v${a.ver}">↑ ${esc(a.name)} <small>v${esc(d.libVer)} → v${a.ver}</small></span>`
+        : `<span class="pkchip dep" title="Deployed as ${esc(d.displayName)}">✓ ${esc(a.name)}</span>`; }).join("");
+    const primary = !signed || !dn ? `<button class="btn primary" data-act="packdeploy" data-p="${p.id}">Deploy pack…</button>`
+      : missing ? `<button class="btn primary" data-act="packdeploy" data-p="${p.id}" data-only="missing">Deploy ${missing} missing…</button>`
+      : upd ? `<button class="btn primary" data-act="packdeploy" data-p="${p.id}" data-only="updates">Update ${upd}…</button>`
+      : `<button class="btn" data-act="packdeploy" data-p="${p.id}">Redeploy…</button>`;
+    return `<div class="card packrow${signed && dn === n ? " done" : ""}">
+      <div class="pk-main">
+        <div class="pk-title"><h3>${esc(p.n)}</h3>${status}${signed && upd ? `<span class="pkstat upd">${upd} update${upd > 1 ? "s" : ""}</span>` : ""}</div>
+        <p>${esc(p.d)}</p>
+        ${signed ? `<div class="pkbar" title="${dn} of ${n} deployed"><i style="width:${dn / n * 100}%"></i></div>` : ""}
+        <div class="pkchips">${chips}</div>
+      </div>
+      <div class="pk-act">${primary}<div class="pk-sec"><button class="btn" data-act="packreview" data-p="${p.id}">Review scripts</button><button class="btn" data-act="packdl" data-p="${p.id}">Export</button></div></div>
+    </div>`; }).join("");
 }
 
 /* ================= deployments ================= */
@@ -619,10 +638,11 @@ async function doDeploy() {
       else { msg("Creating custom attribute…"); tid = await S.tenant.create(p); }
       /* No groups is fine: the script is uploaded unassigned. An existing deployment whose
        * groups were all removed in the dialog gets its assignments cleared to match. */
-      const hadAsg = ex && (ex.allDevices || ex.include.length || ex.exclude.length);
+      /* only a single redeploy pre-fills the groups, so only then does "empty" mean "remove them" */
+      const hadAsg = PENDING.length === 1 && ex && (ex.allDevices || ex.include.length || ex.exclude.length);
       if (!assignNone || hadAsg) { msg("Assigning…"); await S.tenant.assign(tid, asg); }
       li.className = "ok"; li.querySelector(".s").textContent = "✓";
-      msg(assignNone ? (ex ? (hadAsg ? "Updated, assignments removed" : "Updated, not assigned") : "Uploaded, not assigned yet") : (ex ? "Updated and assigned" : "Created and assigned"));
+      msg(assignNone ? (ex ? (hadAsg ? "Updated, assignments removed" : PENDING.length > 1 ? "Updated, assignments unchanged" : "Updated, not assigned") : "Uploaded, not assigned yet") : (ex ? "Updated and assigned" : "Created and assigned"));
       ok++; firstTid = firstTid || tid;
     } catch (e) { li.className = "no"; li.querySelector(".s").textContent = "✗"; msg(errText(e)); }
   }
@@ -742,7 +762,8 @@ document.addEventListener("click", e => {
     case "backdeploy": openDeploy(PENDING); break;
     case "packreview": openReview(pack.ids.map(byId), pack.n); break;
     case "packdl": bundle(pack.ids.map(byId), pack.id + ".json"); break;
-    case "packdeploy": openDeploy(pack.ids.map(byId)); break;
+    case "packdeploy": { const only = act.dataset.only;
+      openDeploy(pack.ids.filter(i => only === "missing" ? !depByLib(i) : only === "updates" ? (depByLib(i) && hasUpdate(depByLib(i))) : true).map(byId)); break; }
     case "copytestscript": copyText(TESTING.script, null); toast("Script copied. Now run the command in Terminal."); break;
     case "gotolib": go("library"); break;
     case "depexport": download("intune-custom-attributes.json", JSON.stringify({ exported: new Date().toISOString(), tenant: S.tenant.account.label,
