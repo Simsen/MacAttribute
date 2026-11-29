@@ -32,7 +32,12 @@ jobs:
         run: |
           mkdir _site
           cp -R .well-known index.html CNAME library.js library.json assets vendor attributes packs schema _site/
-          printf 'window.MACATTRIBUTE_CONFIG = { clientId: "%s", tenantId: "%s" };\n' "$CLIENT_ID" "${TENANT_ID:-organizations}" > _site/config.js
+          # The client ID is public; the committed config.js is used unless a repo secret overrides it
+          if [ -n "$CLIENT_ID" ]; then
+            printf 'window.MACATTRIBUTE_CONFIG = { clientId: "%s", tenantId: "%s" };\n' "$CLIENT_ID" "${TENANT_ID:-organizations}" > _site/config.js
+          else
+            cp config.js _site/config.js
+          fi
           # Cache-bust CSS/JS per commit so visitors never mix old and new files
           v="${GITHUB_SHA::8}"
           sed -i -E "s#(href|src)=\"(assets/[^\"?]+|config\.js|library\.js)(\?v=[^\"]*)?\"#\1=\"\2?v=$v\"#g" _site/index.html
