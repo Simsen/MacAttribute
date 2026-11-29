@@ -373,3 +373,19 @@
 .authbtns{display:flex;gap:8px;align-items:center}
 .btn.demo{background:color-mix(in srgb,var(--warning) 16%,var(--card));border-color:color-mix(in srgb,var(--warning) 60%,var(--border));color:var(--warning);font-weight:600}
 .btn.demo:hover{background:color-mix(in srgb,var(--warning) 26%,var(--card));border-color:var(--warning)}
+/* device results: error summary, counted state filter, scrolling table */
+.errsum{border:1px solid color-mix(in srgb,var(--destructive) 45%,var(--border));background:color-mix(in srgb,var(--destructive) 7%,var(--card));border-radius:.6rem;padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.errsum .eh b{color:var(--destructive)}
+.errsum .eg{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.errsum code{font-family:var(--mono);font-size:12px;background:var(--bg);border:1px solid var(--border);border-radius:.4rem;padding:4px 8px;color:var(--fg);overflow-wrap:anywhere}
+.errsum .efix{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--destructive) 25%,var(--border))}
+.errsum .efix b{color:var(--fg)}
+.rstates{display:inline-flex;border:1px solid var(--border);border-radius:.5rem;overflow:hidden}
+.rstates button{background:var(--card);border:0;border-right:1px solid var(--border);color:var(--muted-fg);padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.rstates button:last-child{border-right:0}
+.rstates button span{font-size:11.5px;font-weight:600;background:var(--muted);border-radius:99px;padding:0 6px;min-width:18px;text-align:center}
+.rstates button.on{background:color-mix(in srgb,var(--primary) 14%,var(--card));color:var(--primary-strong)}
+.rstates button.bad span{background:color-mix(in srgb,var(--destructive) 20%,transparent);color:var(--destructive)}
+.errtxt{font-family:var(--mono);font-size:12px;color:var(--destructive)}
+.rwrap{max-height:560px;overflow:auto}
+.rwrap thead th{position:sticky;top:0;z-index:1;background:var(--card-elevated)}

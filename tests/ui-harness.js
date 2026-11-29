@@ -71,9 +71,12 @@ async function demoMode() {
   click(qs("[data-dsel]")); // first row
   const fvRow = qa("[data-dsel]").find(r => r.textContent.includes("FileVault")); click(fvRow);
   await wait(() => qa("#rbody tr").length > 3, "filevault results");
-  ok(txt("rbody").includes("read-only variable"), "old filevault fails on devices");
-  $("rstate").value = "failed"; $("rstate").dispatchEvent(new Event("change", { bubbles: true }));
-  ok(qa("#rbody .st.bad").length === qa("#rbody tr").length, "state filter");
+  ok(txt("rsum").includes("read-only variable") && txt("rbody").includes("Script error"), "old filevault fails on devices");
+  ok(txt("rsum").includes("failed to run this script") && txt("rsum").includes("same error") && txt("rsum").includes("read-only variable") && qs('#rsum [data-act="upd1"]'), "error summary groups identical failures and offers the update");
+  ok(qa("#rbody .errtxt").length > 0, "errors shown as errors, not values");
+  click(qs('[data-rstate="failed"]'));
+  ok(qa("#rbody .st.bad").length === qa("#rbody tr").length && qs('[data-rstate="failed"]').classList.contains("on"), "state filter buttons");
+  click(qs('[data-rstate=""]'));
   click(qs('[data-act="rcsv"]')); ok(__dl.some(d => d.endsWith("-results.csv")), "results csv");
   click(qs('[data-dtab="version"]')); ok(qa(".diff .add").length > 0 && qa(".diff .del").length > 0, "version diff");
   click(qs('[data-act="upd1"]'));

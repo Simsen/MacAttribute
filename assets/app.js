@@ -421,10 +421,10 @@ function renderDDetail() {
   const a = d.libId && byId(d.libId), up = hasUpdate(d);
   let body = "";
   if (S.dtab === "results") {
-    body = `<div class="toolrow"><input type="search" id="rq" placeholder="Filter devices or values…" style="flex:1;min-width:180px" value="${esc(S.rq)}">
-      <select id="rstate"><option value="">All states</option><option value="success">Success</option><option value="failed">Failed</option><option value="pending">Pending</option></select>
+    body = `<div id="rsum"></div>
+      <div class="toolrow"><div class="seg rstates" id="rstates"></div><input type="search" id="rq" placeholder="Filter devices or values…" style="flex:1;min-width:180px" value="${esc(S.rq)}">
       <button class="btn" data-act="rrefresh">Refresh</button><button class="btn" data-act="rcsv">Export CSV</button></div>
-      <div class="tablewrap"><table><thead><tr><th>Device</th><th>User</th><th>State</th><th>Value</th><th>Last run</th></tr></thead><tbody id="rbody"></tbody></table></div>
+      <div class="tablewrap rwrap"><table><thead><tr><th>Device</th><th>User</th><th>State</th><th>Value</th><th>Last run</th></tr></thead><tbody id="rbody"></tbody></table></div>
       ${a ? actionsBox(a, true) : `<p class="hint" style="margin-top:12px"><button class="linkbtn" data-act="guide">How results drive policies and apps →</button></p>`}`;
   } else if (S.dtab === "assign") {
     GP = newGP({ include: d.include.slice(), exclude: d.exclude.slice(), allDevices: d.allDevices });
@@ -443,7 +443,7 @@ function renderDDetail() {
       <span class="grow"></span><button class="btn sm danger" data-act="remove">Remove from Intune</button></div>
     <div class="subtabs"><button data-dtab="results" class="${S.dtab === "results" ? "on" : ""}">Device results</button><button data-dtab="assign" class="${S.dtab === "assign" ? "on" : ""}">Assignments</button>
       <button data-dtab="version" class="${S.dtab === "version" ? "on" : ""}">Version${up ? ` <span class="pill warn">update</span>` : ""}</button></div>${body}</div>`;
-  if (S.dtab === "results") { $("rstate").value = S.rstate; renderResults(); }
+  if (S.dtab === "results") renderResults();
   if (S.dtab === "assign") gpSearch();
 }
 function resultRows() {
@@ -452,15 +452,33 @@ function resultRows() {
 }
 function renderResults() {
   const d = depByTid(S.dsel), c = S.run.get(S.dsel);
-  if (!c || c.promise) { $("rbody").innerHTML = `<tr><td colspan="5">${loadingHtml("Loading device run states…")}</td></tr>`; return; }
-  if (c.err) { $("rbody").innerHTML = `<tr><td colspan="5" class="wraptext"><div class="errbox" style="margin:0">${esc(errText(c.err))}</div></td></tr>`; return; }
+  if (!c || c.promise) { $("rsum").innerHTML = ""; $("rstates").innerHTML = ""; $("rbody").innerHTML = `<tr><td colspan="5">${loadingHtml("Loading device run states…")}</td></tr>`; return; }
+  if (c.err) { $("rsum").innerHTML = ""; $("rstates").innerHTML = ""; $("rbody").innerHTML = `<tr><td colspan="5" class="wraptext"><div class="errbox" style="margin:0">${esc(errText(c.err))}</div></td></tr>`; return; }
+  const all = c.states, cnt = k => all.filter(x => x.state === k).length;
+  /* state filter as counted buttons */
+  $("rstates").innerHTML = [["", "All", all.length], ["success", "OK", cnt("success")], ["failed", "Failed", cnt("failed")], ["pending", "Pending", cnt("pending")]]
+    .map(([k, l, n]) => `<button class="${S.rstate === k ? "on" : ""}${k === "failed" && n ? " bad" : ""}" data-rstate="${k}">${l} <span>${n}</span></button>`).join("");
+  /* the same error on many Macs: say it once, above the table */
+  const fails = all.filter(x => x.state === "failed"), groups = new Map();
+  fails.forEach(x => groups.set(x.note || "No error message", (groups.get(x.note || "No error message") || 0) + 1));
+  const top = [...groups.entries()].sort((p, q) => q[1] - p[1]).slice(0, 3), a = d.libId && byId(d.libId), up = hasUpdate(d);
+  $("rsum").innerHTML = fails.length ? `<div class="errsum">
+      <div class="eh"><b>${fails.length} of ${all.length} Mac${all.length > 1 ? "s" : ""} failed to run this script</b>${top.length === 1 ? " with the same error:" : ". Most common errors:"}</div>
+      ${top.map(([m, n]) => `<div class="eg"><code>${esc(m)}</code>${top.length > 1 || n < fails.length ? `<span class="hint">${n} Mac${n > 1 ? "s" : ""}</span>` : ""}</div>`).join("")}
+      ${up ? `<div class="efix"><div><b>v${a.ver} is in the library.</b> ${esc(a.changelog[0].changes)}</div><button class="btn primary sm" data-act="upd1">Update to v${a.ver}</button></div>`
+        : `<div class="hint">A script error means the script didn't run correctly, not that the Mac is out of compliance. Check the script, test it on a Mac, then redeploy.</div>`}
+    </div>` : "";
   $("rbody").innerHTML = resultRows().map(x => {
     const g = x.state === "success" ? grade(d.libId, x.value) : "";
     const v = d.libId === "hardware-battery-cycles" && x.value === "-1" ? "-1 (no battery)" : x.value;
+    const cell = x.state === "success" ? (g ? `<span class="st ${g}">${esc(v)}</span>` : esc(v))
+      : x.state === "failed" ? (groups.size === 1 && fails.length > 1 ? `<span class="errtxt" title="${esc(x.note || "")}">Script error</span> <span class="hint">(see above)</span>`
+        : `<span class="errtxt" title="Script error">${esc(x.note || "Script error")}</span>`)
+      : `<span class="hint">${esc(x.note || (x.state === "notapplicable" ? "Not applicable" : "Not run yet"))}</span>`;
     return `<tr><td class="dev">${esc(x.deviceName)}</td><td>${esc(x.user)}</td>
-    <td><span class="st ${x.state === "success" ? "good" : x.state === "failed" ? "bad" : "none"}">${x.state === "notapplicable" ? "Not applicable" : x.state[0].toUpperCase() + x.state.slice(1)}</span></td>
-    <td class="${x.state === "success" ? "mono" : "wraptext"}">${x.state === "success" ? (g ? `<span class="st ${g}">${esc(v)}</span>` : esc(v)) : `<span class="hint">${esc(x.note)}</span>`}</td>
-    <td>${ago(x.lastRun)}</td></tr>`; }).join("") || `<tr><td colspan="5" class="hint">${c.states.length ? "No devices match." : "No device has reported yet. Results appear after the next check-in."}</td></tr>`;
+    <td><span class="st ${x.state === "success" ? "good" : x.state === "failed" ? "bad" : "none"}">${x.state === "notapplicable" ? "Not applicable" : x.state === "success" ? "OK" : x.state[0].toUpperCase() + x.state.slice(1)}</span></td>
+    <td class="${x.state === "success" ? "mono" : "wraptext"}">${cell}</td>
+    <td>${ago(x.lastRun)}</td></tr>`; }).join("") || `<tr><td colspan="5" class="hint">${all.length ? "No devices match." : "No device has reported yet. Results appear after the next check-in."}</td></tr>`;
 }
 function diffLines(a, b) {
   const A = a.split("\n"), Bv = b.split("\n"), m = A.length, n = Bv.length, L = Array.from({ length: m + 1 }, () => new Int16Array(n + 1));
@@ -761,6 +779,7 @@ document.addEventListener("click", e => {
   if (S.acctOpen && !t.closest(".acctmenu [data-copy]")) { S.acctOpen = false; renderAuth(); }
   if (t.closest("#signout")) { signOut(); return; }
   if (t === $("scrim")) { closeModal(); return; }
+  const rs = t.closest("[data-rstate]"); if (rs) { S.rstate = rs.dataset.rstate; renderResults(); return; }
   const cat = t.closest("[data-cat]"); if (cat) { S.cat = cat.dataset.cat; renderLib(); $("list").scrollTop = 0; return; }
   const pk = t.closest("[data-pick]"); if (pk) { pk.checked ? S.picked.add(pk.dataset.pick) : S.picked.delete(pk.dataset.pick); S.peek = false; renderLib(); return; }
   const it = t.closest(".item[data-id]"); if (it && !t.closest("button")) { S.sel = it.dataset.id; S.peek = S.picked.size > 0; renderLib(); return; }
@@ -863,7 +882,6 @@ document.addEventListener("input", e => {
 document.addEventListener("change", e => {
   const id = e.target.id;
   if (id === "tpl") renderFields();
-  else if (id === "rstate") { S.rstate = e.target.value; renderResults(); }
   else if (id === "savedview") { F.view = e.target.value; F.sortK = null; F.editing = false; renderFleet(); }
   else if (id === "jamffile" && e.target.files[0]) e.target.files[0].text().then(t => { $("jamfin").value = t; B.nameTouched = false; gen(); });
 });
