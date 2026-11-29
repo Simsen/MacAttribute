@@ -1,5 +1,5 @@
 /* Blue scheme shared with MSIinfo.com, MacPPPC.com, AutopilotQR.app and IntuneScope.app — follows the OS light/dark setting */
-  :root{
+  :root{--cis:#7c3aed;
     --bg:#f6f7f9;--fg:#0f172a;--card:#ffffff;--card-elevated:#f1f3f7;--border:#dde1e7;--border-strong:#c3cad5;
     --input:#ffffff;--muted:#eef1f5;--muted-fg:#5b6474;--primary:#0f62fe;--primary-strong:#0f62fe;--primary-fg:#ffffff;
     --destructive:#b42318;--warning:#8a5a00;--ok:#16794a;
@@ -7,7 +7,7 @@
     --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
   }
   @media (prefers-color-scheme: dark){
-    :root{
+    :root{--cis:#a78bfa;
       --bg:#0b1020;--fg:#e6e9ef;--card:#131a2e;--card-elevated:#182039;--border:#273049;--border-strong:#34405f;
       --input:#0f1528;--muted:#1b2338;--muted-fg:#9aa3b2;--primary:#5b8cff;--primary-strong:#5b8cff;--primary-fg:#0b1020;
       --destructive:#f87171;--warning:#f5b94a;--ok:#4ade80;
@@ -112,6 +112,7 @@
   .pill.warn{color:var(--warning);border-color:var(--warning)}
   .pill.bad{color:var(--destructive);border-color:var(--destructive)}
   .pill.good{color:var(--ok);border-color:var(--ok)}
+  .pill.cis{font-weight:600;letter-spacing:.04em;color:var(--cis);border-color:var(--cis);background:color-mix(in srgb,var(--cis) 12%,transparent)}
   .detail{position:sticky;top:12px;background:var(--card);border:1px solid var(--border);border-radius:.75rem;box-shadow:var(--shadow-soft);padding:16px}
 .detail{max-height:calc(100vh - 24px);overflow:auto}
   .selhead{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;margin-bottom:10px}

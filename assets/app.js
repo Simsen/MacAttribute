@@ -156,9 +156,12 @@ function openConnect(err) {
 
 /* ================= library view ================= */
 const CATS = ["All", ...new Set(ATTRS.map(a => a.cat))];
+/* Attributes in the CIS bundle get a small mark in the list and detail, and match a "cis" search */
+const CIS = new Set((PACKS.find(p => p.id === "cis-baseline") || { ids: [] }).ids);
+const cisPill = id => CIS.has(id) ? `<span class="pill cis" title="Part of the CIS Benchmark Check bundle">CIS</span>` : "";
 function libRows() {
   const q = $("q").value.toLowerCase();
-  return ATTRS.filter(a => (S.cat === "All" || a.cat === S.cat) && (!q || (a.name + a.desc + a.cat + a.id).toLowerCase().includes(q)));
+  return ATTRS.filter(a => (S.cat === "All" || a.cat === S.cat) && (!q || (a.name + a.desc + a.cat + a.id + (CIS.has(a.id) ? " cis" : "")).toLowerCase().includes(q)));
 }
 function depPill(id) {
   const d = depByLib(id); if (!d) return "";
@@ -171,7 +174,7 @@ function renderLib() {
   const n = S.picked.size;
   $("list").innerHTML = rows.map(a => `<div class="item${a.id === S.sel && (!n || S.peek) ? " sel" : ""}${S.picked.has(a.id) ? " picked" : ""}" data-id="${a.id}">
     <input type="checkbox" data-pick="${a.id}" ${S.picked.has(a.id) ? "checked" : ""} aria-label="Select ${esc(a.name)}">
-    <div class="body"><div class="t">${esc(a.name)}<span class="grow"></span>${depPill(a.id)}<span class="pill type">${a.type}</span></div>
+    <div class="body"><div class="t">${esc(a.name)}<span class="grow"></span>${depPill(a.id)}${cisPill(a.id)}<span class="pill type">${a.type}</span></div>
     <div class="d">${esc(a.desc)}</div></div></div>`).join("") || `<div class="hint">No attributes match.</div>`;
   fitList();
   if (n && !S.peek) { renderSelection(rows); return; }
@@ -182,7 +185,7 @@ function renderLib() {
       ${S.picked.has(a.id) ? `<button class="btn sm" data-act="unpick" data-id="${a.id}">Remove</button>` : `<button class="btn sm" data-act="pickone" data-id="${a.id}">+ Add to selection</button>`}
       <button class="btn sm" data-act="selback">← Back to selection</button><button class="btn sm primary" data-act="bulkdeploy">Deploy ${n}…</button></div>` : "") + `
     <h3>${esc(a.name)}</h3>
-    <div class="meta"><span class="pill blue">${esc(a.cat)}</span><span class="pill type">${a.type}</span><span class="pill">${a.ctx === "user" ? "User context" : "Runs as root"}</span><span class="pill">v${a.ver}</span>${a.status !== "stable" ? `<span class="pill warn">${esc(a.status)}</span>` : ""}${depPill(a.id)}</div>
+    <div class="meta"><span class="pill blue">${esc(a.cat)}</span>${cisPill(a.id)}<span class="pill type">${a.type}</span><span class="pill">${a.ctx === "user" ? "User context" : "Runs as root"}</span><span class="pill">v${a.ver}</span>${a.status !== "stable" ? `<span class="pill warn">${esc(a.status)}</span>` : ""}${depPill(a.id)}</div>
     <p>${esc(a.desc)}</p>
     <dl class="kv"><dt>ID</dt><dd>${a.id}</dd><dt>Example output</dt><dd>${esc(a.out)}</dd><dt>Supported</dt><dd>macOS ${esc(a.os)}+</dd><dt>Source</dt><dd><a href="https://github.com/Simsen/MacAttribute/tree/main/${esc(a.path)}" target="_blank" rel="noopener noreferrer">${esc(a.path)}/</a></dd></dl>
     ${actionsBox(a)}
@@ -247,7 +250,7 @@ function renderSelection(rows) {
     <div class="meta"><span class="pill type">${types}</span>${user ? `<span class="pill">${user} in user context</span>` : ""}${inT ? `<span class="pill good">${inT} already in tenant</span>` : ""}${upd ? `<span class="pill warn">${upd} update${upd > 1 ? "s" : ""} available</span>` : ""}${pre ? `<span class="pill warn">${pre} preview</span>` : ""}</div>
     <ul class="sellist">${sel.map(a => { const open = S.selOpen === a.id; return `<li class="${open ? "open" : ""}">
       <div class="selrow"><button class="selname" data-act="selopen" data-id="${a.id}" aria-expanded="${open}"><span class="chev">${open ? "▾" : "▸"}</span>${esc(a.name)}</button>
-        <span class="grow"></span>${depPill(a.id)}<span class="pill type">${a.type}</span><span class="pill">${a.ctx === "user" ? "User" : "Root"}</span><span class="pill">v${a.ver}</span>
+        <span class="grow"></span>${depPill(a.id)}${cisPill(a.id)}<span class="pill type">${a.type}</span><span class="pill">${a.ctx === "user" ? "User" : "Root"}</span><span class="pill">v${a.ver}</span>
         <button class="iconbtn" data-act="unpick" data-id="${a.id}" title="Remove from selection" aria-label="Remove ${esc(a.name)}">×</button></div>
       ${open ? `<p>${esc(a.desc)}</p><div class="code"><div class="bar"><span>${esc(a.path)}/script.zsh</span><button class="copy" data-copy="${esc(a.script)}">Copy</button></div><pre>${esc(a.script)}</pre></div>` : ""}
     </li>`; }).join("")}</ul>
