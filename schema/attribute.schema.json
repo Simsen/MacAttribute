@@ -34,6 +34,7 @@
     "category": {
       "enum": [
         "Security",
+        "Privacy",
         "Identity",
         "Hardware",
         "Applications",
@@ -109,6 +110,27 @@
           },
           "changes": {
             "type": "string"
+          }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "description": "Sources that inspired the attribute (ideas only; scripts here are original).",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://"
           }
         }
       }

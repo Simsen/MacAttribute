@@ -21,6 +21,7 @@ const SITE = "https://macattribute.app";
 const LIB = window.MACATTRIBUTE_LIBRARY || { attributes: [], packs: [] };
 const ATTRS = LIB.attributes.map(a => ({ id: a.id, name: a.name, cat: a.category, type: a.dataType, ctx: a.executionContext, ver: a.version,
   desc: a.description, out: a.exampleOutput, script: a.script, os: a.minimumOS, status: a.status, path: a.path, author: a.author,
+  refs: a.references || [],
   changelog: a.changelog || [{ version: a.version, date: "", changes: "Initial release." }] }));
 const byId = id => ATTRS.find(a => a.id === id);
 const PACKS = LIB.packs.map(p => ({ id: p.id, n: p.name, d: p.description, ids: p.attributes }));
@@ -185,6 +186,7 @@ function renderLib() {
     <div class="code"><div class="bar"><span>${esc(a.path)}/script.zsh</span><button class="copy" data-copy="${esc(a.script)}">Copy</button></div><pre>${esc(a.script)}</pre></div>
     <div class="actions"><button class="btn" data-act="dl" data-id="${a.id}">Download</button><button class="btn" data-act="test" data-id="${a.id}">Test on this Mac…</button><button class="btn" data-act="customize" data-id="${a.id}">Customize</button>
       <button class="btn primary" data-act="deploy1" data-id="${a.id}">${d ? (hasUpdate(d) ? `Update to v${a.ver}…` : "Redeploy…") : "Deploy to Intune…"}</button></div>
+    ${a.refs.length ? `<p class="refs">Inspired by ${a.refs.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>`).join(", ")}</p>` : ""}
     <section style="margin-top:18px"><h2>Version history</h2><ul class="versions">${a.changelog.map(c => `<li><b>v${esc(c.version)}</b> <span>${esc(c.date)}</span><br>${esc(c.changes)}</li>`).join("")}</ul></section>`;
 }
 
@@ -486,7 +488,9 @@ const BUILTIN_VIEWS = {
 const SHORT = { "security-local-admin-count": "Admins", "security-local-admins": "Admin users", "security-filevault": "FileVault", "security-firewall": "Firewall", "security-sip": "SIP",
   "identity-psso": "Platform SSO", "identity-securetoken": "Secure Token", "mdm-enrollment": "Enrollment", "hardware-arch": "Arch", "hardware-battery-cycles": "Battery cycles",
   "hardware-free-disk": "Free GB", "os-uptime-days": "Days up", "apps-defender": "Defender", "apps-company-portal": "Company Portal", "os-version": "macOS",
-  "dev-rosetta": "Rosetta", "dev-homebrew": "Homebrew", "certs-expiry": "Cert expiry" };
+  "dev-rosetta": "Rosetta", "dev-homebrew": "Homebrew", "certs-expiry": "Cert expiry",
+  "privacy-airdrop": "AirDrop", "privacy-siri": "Siri", "privacy-icloud-drive": "iCloud Drive", "privacy-icloud-desktop-documents": "iCloud Desk&Docs",
+  "privacy-apple-intelligence": "Apple Intelligence", "apps-defender-pua": "Defender PUA" };
 const ALL_VIEW = "All deployed attributes";
 const F = { view: ALL_VIEW, fq: "", sortK: null, sortDir: 1, editing: false, draft: [] };
 /* column key = library id when the deployed attribute came from the library, else "tid:<guid>" */
@@ -583,7 +587,7 @@ const dh = (t, s) => `<div class="dh"><div class="grow"><h3>${t}</h3>${s ? `<div
 /* ---- deploy (single, bulk, pack, builder) ---- */
 let PENDING = [], DEPLOYING = false;
 /* Default Intune name: short category prefix + attribute name, e.g. "SEC-FileVault Status" */
-const CAT_PREFIX = { "Security": "SEC", "Identity": "ID", "Hardware": "HW", "Applications": "APP", "Operating System": "OS",
+const CAT_PREFIX = { "Security": "SEC", "Privacy": "PRIV", "Identity": "ID", "Hardware": "HW", "Applications": "APP", "Operating System": "OS",
   "Intune & MDM": "MDM", "Certificates": "CERT", "Developer": "DEV" };
 const intuneName = a => (CAT_PREFIX[a.cat] ? CAT_PREFIX[a.cat] + "-" : "") + a.name;
 function openDeploy(attrs) {

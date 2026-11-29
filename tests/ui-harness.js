@@ -26,7 +26,7 @@ async function demoMode() {
   await wait(() => !!$("acctbtn") && txt("auth").includes("Contoso (demo)"), "demo connect");
   ok($("demobanner").style.display === "", "demo banner shown");
   // library
-  ok(qa(".item").length === 18, "library lists 18");
+  ok(qa(".item").length === MACATTRIBUTE_LIBRARY.attributes.length, "library lists every attribute");
   type($("q"), "filevault"); ok(qa(".item").length === 1, "search filters to 1"); type($("q"), "");
   click(qs('[data-cat="Security"]')); ok(qa(".item").length === 5, "category filter"); click(qs('[data-cat="All"]'));
   await wait(() => txt("detail") && qa(".item .pill.good,.item .pill.warn").length > 0, "deployed pills");
@@ -89,7 +89,7 @@ async function demoMode() {
   const n0 = qa("[data-dsel]").length; click(qs('[data-act="remove"]')); await wait(() => qa("[data-dsel]").length === n0 - 1, "remove");
   ok(true, "remove");
   // packs
-  click(qs('nav [data-v="packs"]')); ok(qa("#packlist .card").length === 5, "5 packs");
+  click(qs('nav [data-v="packs"]')); ok(qa("#packlist .card").length === MACATTRIBUTE_LIBRARY.packs.length, "every pack listed");
   ok(qa("#packlist .packrow").every(r => r.querySelector(".pkstat") && r.querySelector(".pkbar")), "each pack row shows deploy status + progress");
   const sec = qa("#packlist .packrow").find(r => r.textContent.includes("Security Essentials"));
   ok(sec.querySelectorAll(".pkchip.dep, .pkchip.upd").length > 0, "deployed attributes highlighted in pack");

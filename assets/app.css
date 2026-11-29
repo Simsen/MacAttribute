@@ -333,3 +333,5 @@
 .pk-act > .btn{width:100%;padding:10px 14px}
 .pk-sec{display:flex;gap:8px}.pk-sec .btn{flex:1}
 @media (max-width:820px){.packrow{flex-direction:column}.pk-act{min-width:0}}
+.refs{font-size:12px;color:var(--muted-fg);margin:12px 0 0}
+.refs a{color:var(--primary-strong)}

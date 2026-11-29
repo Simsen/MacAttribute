@@ -1,0 +1,13 @@
+{
+  "$schema": "../schema/pack.schema.json",
+  "id": "privacy-review",
+  "name": "Privacy Review",
+  "description": "See how iCloud, AirDrop, Siri and Apple Intelligence are used before you restrict them.",
+  "attributes": [
+    "privacy-icloud-drive",
+    "privacy-icloud-desktop-documents",
+    "privacy-airdrop",
+    "privacy-siri",
+    "privacy-apple-intelligence"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "apps-defender-pua",
+  "name": "Defender PUA Protection",
+  "category": "Applications",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "The Microsoft Defender action for potentially unwanted applications: Block, Audit or Off.",
+  "exampleOutput": "Block",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "preview",
+  "references": [
+    {
+      "title": "allthingscloud.blog: Tracking Defender PUA policy changes with Intune custom attributes",
+      "url": "https://allthingscloud.blog/tracking-microsoft-defender-pua-policy-changes-with-intune-custom-attributes/"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Initial release."
+    }
+  ]
+}

@@ -31,6 +31,9 @@
         "apps-defender": r() < .08 ? "Not installed" : pick(["101.25092.0004", "101.25092.0004", "101.25082.0003"]),
         "apps-company-portal": pick(["5.2610.0", "5.2610.0", "5.2609.0"]), "os-version": pick(["27.2.1 (26B131)", "27.2.1 (26B131)", "27.1 (26A220)", "26.7.2 (25H120)"]),
         "dev-rosetta": arch === "arm64" ? (r() < .3 ? "Installed" : "Not installed") : "Not applicable", "dev-homebrew": r() < .25 ? "Installed" : "Not installed",
+        "privacy-airdrop": pick(["Contacts Only", "Contacts Only", "Everyone", "Off"]), "privacy-siri": r() < .6 ? "Off" : "On",
+        "privacy-icloud-drive": r() < .7 ? "On" : "Off", "privacy-icloud-desktop-documents": r() < .35 ? "On" : "Off",
+        "privacy-apple-intelligence": r() < .5 ? "Not restricted" : "Restricted: ChatGPT extension, ChatGPT sign-in", "apps-defender-pua": r() < .8 ? "Block" : "Audit",
         "certs-expiry": "2027-0" + (1 + Math.floor(r() * 9)) + "-1" + Math.floor(r() * 9) + "T09:00:00Z",
       },
     };
@@ -51,7 +54,7 @@
   let seq = 0;
   const seed = (id, inc, exc, modified) => {
     const a = lib(id); if (!a) return null; const o = OLD[id], ver = o ? o.ver : a.version;
-    return { tid: "demo-" + (++seq), displayName: ({ Security: "SEC", Identity: "ID", Hardware: "HW", Applications: "APP", "Operating System": "OS", "Intune & MDM": "MDM", Certificates: "CERT", Developer: "DEV" }[a.category] || "MAC") + "-" + a.name, description: a.description + "\nMacAttribute: " + id + "@" + ver,
+    return { tid: "demo-" + (++seq), displayName: ({ Security: "SEC", Privacy: "PRIV", Identity: "ID", Hardware: "HW", Applications: "APP", "Operating System": "OS", "Intune & MDM": "MDM", Certificates: "CERT", Developer: "DEV" }[a.category] || "MAC") + "-" + a.name, description: a.description + "\nMacAttribute: " + id + "@" + ver,
       type: a.dataType, ctx: a.executionContext, fileName: id + ".sh", script: mark(o ? o.script(a.script) : a.script, id, ver),
       libId: id, libVer: ver, modified, include: inc.map(grp), exclude: exc.map(grp), allDevices: false, allUsers: false };
   };

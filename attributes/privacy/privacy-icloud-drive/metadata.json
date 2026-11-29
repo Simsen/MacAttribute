@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "privacy-icloud-drive",
+  "name": "iCloud Drive",
+  "category": "Privacy",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Whether the signed-in user has iCloud Drive set up on this Mac, or Blocked by profile.",
+  "exampleOutput": "On",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "preview",
+  "references": [
+    {
+      "title": "allthingscloud.blog: macOS Impact Analysis with Intune",
+      "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Initial release."
+    }
+  ]
+}

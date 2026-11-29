@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "privacy-apple-intelligence",
+  "name": "Apple Intelligence Restrictions",
+  "category": "Privacy",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Which Apple Intelligence features a profile turns off on this Mac. Not restricted when none are.",
+  "exampleOutput": "Restricted: Writing Tools, Mail summaries",
+  "minimumOS": "15.1",
+  "author": "Simsen",
+  "status": "preview",
+  "references": [
+    {
+      "title": "allthingscloud.blog: macOS Impact Analysis with Intune",
+      "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Initial release."
+    }
+  ]
+}

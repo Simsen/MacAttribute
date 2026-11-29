@@ -31,6 +31,34 @@
       "script": "#!/bin/zsh\nMDATP=/usr/local/bin/mdatp\nif [[ -x \"$MDATP\" ]]; then\n  \"$MDATP\" health --field app_version 2>/dev/null | /usr/bin/tr -d '\"'\nelse\n  echo \"Not installed\"\nfi"
     },
     {
+      "id": "apps-defender-pua",
+      "name": "Defender PUA Protection",
+      "category": "Applications",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "The Microsoft Defender action for potentially unwanted applications: Block, Audit or Off.",
+      "exampleOutput": "Block",
+      "minimumOS": "14.0",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "allthingscloud.blog: Tracking Defender PUA policy changes with Intune custom attributes",
+          "url": "https://allthingscloud.blog/tracking-microsoft-defender-pua-policy-changes-with-intune-custom-attributes/"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/applications/apps-defender-pua",
+      "script": "#!/bin/zsh\nmdatp=/usr/local/bin/mdatp\n[[ -x \"$mdatp\" ]] || { echo \"Not installed\"; exit 0; }\na=$(\"$mdatp\" threat policy list 2>/dev/null | /usr/bin/awk '\n  /potentially_unwanted_application/ { pua = 1; next }\n  pua && /Action:/ { print $NF; exit }')\ncase \"$a\" in\n  block) echo \"Block\" ;;\n  audit) echo \"Audit\" ;;\n  off)   echo \"Off\" ;;\n  \"\")    echo \"Unknown\" ;;\n  *)     echo \"$a\" ;;\nesac"
+    },
+    {
       "id": "certs-expiry",
       "name": "Wi-Fi Certificate Expiry",
       "category": "Certificates",
@@ -208,6 +236,146 @@
       "script": "#!/bin/zsh\necho \"$(/usr/bin/sw_vers -productVersion) ($(/usr/bin/sw_vers -buildVersion))\""
     },
     {
+      "id": "privacy-airdrop",
+      "name": "AirDrop Discoverability",
+      "category": "Privacy",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "Who can discover this Mac over AirDrop for the signed-in user, or Blocked by profile.",
+      "exampleOutput": "Contacts Only",
+      "minimumOS": "14.0",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "allthingscloud.blog: macOS Impact Analysis with Intune",
+          "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/privacy/privacy-airdrop",
+      "script": "#!/bin/zsh\n# Intune runs this as root: read the signed-in (console) user's settings.\nu=$(/usr/bin/stat -f %Su /dev/console 2>/dev/null)\n[[ -z \"$u\" || \"$u\" == root || \"$u\" == loginwindow ]] && { echo \"No user signed in\"; exit 0; }\nhome=$(/usr/bin/dscl . -read \"/Users/$u\" NFSHomeDirectory 2>/dev/null | /usr/bin/awk '{print $2}')\n[[ -d \"$home\" ]] || { echo \"No user signed in\"; exit 0; }\n# Managed restriction (com.apple.applicationaccess), device or user scope. Prints 0 when blocked.\nmanaged() { local f v\n  for f in \"/Library/Managed Preferences/com.apple.applicationaccess.plist\" \"/Library/Managed Preferences/$u/com.apple.applicationaccess.plist\"; do\n    [[ -f \"$f\" ]] || continue\n    v=$(/usr/bin/defaults read \"$f\" \"$1\" 2>/dev/null) && { echo \"$v\"; return; }\n  done; }\n[[ \"$(managed allowAirDrop)\" == 0 ]] && { echo \"Blocked by profile\"; exit 0; }\nm=$(/usr/bin/defaults read \"$home/Library/Preferences/com.apple.sharingd\" DiscoverableMode 2>/dev/null)\ncase \"$m\" in\n  Everyone)        echo \"Everyone\" ;;\n  \"Contacts Only\") echo \"Contacts Only\" ;;\n  Off)             echo \"Off\" ;;\n  \"\")              echo \"Not set\" ;;\n  *)               echo \"$m\" ;;\nesac"
+    },
+    {
+      "id": "privacy-apple-intelligence",
+      "name": "Apple Intelligence Restrictions",
+      "category": "Privacy",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "Which Apple Intelligence features a profile turns off on this Mac. Not restricted when none are.",
+      "exampleOutput": "Restricted: Writing Tools, Mail summaries",
+      "minimumOS": "15.1",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "allthingscloud.blog: macOS Impact Analysis with Intune",
+          "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/privacy/privacy-apple-intelligence",
+      "script": "#!/bin/zsh\n# Device-scope restrictions only, so this works without a signed-in user.\nf=\"/Library/Managed Preferences/com.apple.applicationaccess.plist\"\ntypeset -a keys=(allowWritingTools \"Writing Tools\" allowMailSummary \"Mail summaries\" allowNotesTranscriptionSummary \"Notes summaries\"\n  allowExternalIntelligenceIntegrations \"ChatGPT extension\" allowExternalIntelligenceIntegrationsSignIn \"ChatGPT sign-in\" allowGenmoji \"Genmoji\"\n  allowImagePlayground \"Image Playground\")\ntypeset -a off=()\nfor k label in \"${keys[@]}\"; do\n  [[ -f \"$f\" ]] && [[ \"$(/usr/bin/defaults read \"$f\" \"$k\" 2>/dev/null)\" == 0 ]] && off+=(\"$label\")\ndone\n(( ${#off} )) && echo \"Restricted: ${(j:, :)off}\" || echo \"Not restricted\""
+    },
+    {
+      "id": "privacy-icloud-desktop-documents",
+      "name": "iCloud Desktop & Documents",
+      "category": "Privacy",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "Whether the signed-in user's Desktop and Documents folders sync to iCloud Drive, or Blocked by profile.",
+      "exampleOutput": "Off",
+      "minimumOS": "14.0",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "allthingscloud.blog: macOS Impact Analysis with Intune",
+          "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/privacy/privacy-icloud-desktop-documents",
+      "script": "#!/bin/zsh\n# Intune runs this as root: read the signed-in (console) user's settings.\nu=$(/usr/bin/stat -f %Su /dev/console 2>/dev/null)\n[[ -z \"$u\" || \"$u\" == root || \"$u\" == loginwindow ]] && { echo \"No user signed in\"; exit 0; }\nhome=$(/usr/bin/dscl . -read \"/Users/$u\" NFSHomeDirectory 2>/dev/null | /usr/bin/awk '{print $2}')\n[[ -d \"$home\" ]] || { echo \"No user signed in\"; exit 0; }\n# Managed restriction (com.apple.applicationaccess), device or user scope. Prints 0 when blocked.\nmanaged() { local f v\n  for f in \"/Library/Managed Preferences/com.apple.applicationaccess.plist\" \"/Library/Managed Preferences/$u/com.apple.applicationaccess.plist\"; do\n    [[ -f \"$f\" ]] || continue\n    v=$(/usr/bin/defaults read \"$f\" \"$1\" 2>/dev/null) && { echo \"$v\"; return; }\n  done; }\n[[ \"$(managed allowCloudDesktopAndDocuments)\" == 0 ]] && { echo \"Blocked by profile\"; exit 0; }\n# When synced, the folders are owned by the iCloud Drive file provider.\nicloud() { /usr/bin/xattr -p com.apple.file-provider-domain-id \"$home/$1\" 2>/dev/null | /usr/bin/grep -q '^com.apple.CloudDocs'; }\nif icloud Desktop && icloud Documents; then echo \"On\"\nelif icloud Desktop || icloud Documents; then echo \"Partial\"\nelse echo \"Off\"; fi"
+    },
+    {
+      "id": "privacy-icloud-drive",
+      "name": "iCloud Drive",
+      "category": "Privacy",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "Whether the signed-in user has iCloud Drive set up on this Mac, or Blocked by profile.",
+      "exampleOutput": "On",
+      "minimumOS": "14.0",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "allthingscloud.blog: macOS Impact Analysis with Intune",
+          "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/privacy/privacy-icloud-drive",
+      "script": "#!/bin/zsh\n# Intune runs this as root: read the signed-in (console) user's settings.\nu=$(/usr/bin/stat -f %Su /dev/console 2>/dev/null)\n[[ -z \"$u\" || \"$u\" == root || \"$u\" == loginwindow ]] && { echo \"No user signed in\"; exit 0; }\nhome=$(/usr/bin/dscl . -read \"/Users/$u\" NFSHomeDirectory 2>/dev/null | /usr/bin/awk '{print $2}')\n[[ -d \"$home\" ]] || { echo \"No user signed in\"; exit 0; }\n# Managed restriction (com.apple.applicationaccess), device or user scope. Prints 0 when blocked.\nmanaged() { local f v\n  for f in \"/Library/Managed Preferences/com.apple.applicationaccess.plist\" \"/Library/Managed Preferences/$u/com.apple.applicationaccess.plist\"; do\n    [[ -f \"$f\" ]] || continue\n    v=$(/usr/bin/defaults read \"$f\" \"$1\" 2>/dev/null) && { echo \"$v\"; return; }\n  done; }\n[[ \"$(managed allowCloudDocumentSync)\" == 0 ]] && { echo \"Blocked by profile\"; exit 0; }\n[[ -d \"$home/Library/Mobile Documents/com~apple~CloudDocs\" ]] && echo \"On\" || echo \"Off\""
+    },
+    {
+      "id": "privacy-siri",
+      "name": "Siri Enabled",
+      "category": "Privacy",
+      "version": "1.0.0",
+      "dataType": "string",
+      "executionContext": "system",
+      "description": "Whether Siri is turned on for the signed-in user, or Blocked by profile.",
+      "exampleOutput": "Off",
+      "minimumOS": "14.0",
+      "author": "Simsen",
+      "status": "preview",
+      "references": [
+        {
+          "title": "allthingscloud.blog: macOS Impact Analysis with Intune",
+          "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-29",
+          "changes": "Initial release."
+        }
+      ],
+      "path": "attributes/privacy/privacy-siri",
+      "script": "#!/bin/zsh\n# Intune runs this as root: read the signed-in (console) user's settings.\nu=$(/usr/bin/stat -f %Su /dev/console 2>/dev/null)\n[[ -z \"$u\" || \"$u\" == root || \"$u\" == loginwindow ]] && { echo \"No user signed in\"; exit 0; }\nhome=$(/usr/bin/dscl . -read \"/Users/$u\" NFSHomeDirectory 2>/dev/null | /usr/bin/awk '{print $2}')\n[[ -d \"$home\" ]] || { echo \"No user signed in\"; exit 0; }\n# Managed restriction (com.apple.applicationaccess), device or user scope. Prints 0 when blocked.\nmanaged() { local f v\n  for f in \"/Library/Managed Preferences/com.apple.applicationaccess.plist\" \"/Library/Managed Preferences/$u/com.apple.applicationaccess.plist\"; do\n    [[ -f \"$f\" ]] || continue\n    v=$(/usr/bin/defaults read \"$f\" \"$1\" 2>/dev/null) && { echo \"$v\"; return; }\n  done; }\n[[ \"$(managed allowAssistant)\" == 0 ]] && { echo \"Blocked by profile\"; exit 0; }\nv=$(/usr/bin/defaults read \"$home/Library/Preferences/com.apple.assistant.support\" \"Assistant Enabled\" 2>/dev/null)\n[[ \"$v\" == 1 ]] && echo \"On\" || echo \"Off\""
+    },
+    {
       "id": "security-filevault",
       "name": "FileVault Status",
       "category": "Security",
@@ -335,6 +503,18 @@
         "identity-securetoken",
         "mdm-enrollment",
         "os-version"
+      ]
+    },
+    {
+      "id": "privacy-review",
+      "name": "Privacy Review",
+      "description": "See how iCloud, AirDrop, Siri and Apple Intelligence are used before you restrict them.",
+      "attributes": [
+        "privacy-icloud-drive",
+        "privacy-icloud-desktop-documents",
+        "privacy-airdrop",
+        "privacy-siri",
+        "privacy-apple-intelligence"
       ]
     },
     {

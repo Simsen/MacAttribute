@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "privacy-airdrop",
+  "name": "AirDrop Discoverability",
+  "category": "Privacy",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Who can discover this Mac over AirDrop for the signed-in user, or Blocked by profile.",
+  "exampleOutput": "Contacts Only",
+  "minimumOS": "14.0",
+  "author": "Simsen",
+  "status": "preview",
+  "references": [
+    {
+      "title": "allthingscloud.blog: macOS Impact Analysis with Intune",
+      "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Initial release."
+    }
+  ]
+}
