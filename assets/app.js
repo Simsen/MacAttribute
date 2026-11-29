@@ -120,7 +120,7 @@ function renderAuth() {
           <dt>Signed in as</dt><dd>${esc(a.username)}</dd>${demo ? `<dt>Data</dt><dd>Sample data, nothing is sent to Intune</dd>` : ""}</dl>
         <div class="am-act"><button class="btn sm" data-act="signin">${demo ? "Sign in to your own tenant" : "Switch account"}</button><button class="btn sm" id="signout">${svg("out")}${demo ? "Leave demo" : "Sign out"}</button></div>
       </div>` : ""}</div>`
-    : `<button class="btn primary" data-act="signin">Sign in to Intune</button>`;
+    : `<div class="authbtns"><button class="btn demo" data-act="demo" title="Explore with sample data. Nothing is sent to Intune.">Demo tenant</button><button class="btn primary" data-act="signin">Sign in to Intune</button></div>`;
   $("demobanner").style.display = demo ? "" : "none";
 }
 function needSignIn(what) {

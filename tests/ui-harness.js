@@ -134,7 +134,7 @@ async function demoMode() {
   click(qs('[data-act="fcsv"]')); ok(__dl.some(d => d.startsWith("fleet-my-audit")), "fleet csv");
   click(qs('[data-act="delview"]')); ok($("savedview").value === "All deployed attributes", "view deleted → default view");
   // sign out gates tenant views
-  click($("acctbtn")); ok(txt("auth").includes("Contoso (demo)"), "demo account menu"); click($("signout")); await sleep(50); ok(txt("fleetbody").includes("Sign in"), "signed out gates fleet");
+  click($("acctbtn")); ok(txt("auth").includes("Contoso (demo)"), "demo account menu"); click($("signout")); await sleep(50); ok(qs('#auth [data-act="demo"]') && qs('#auth [data-act="demo"]').nextElementSibling.dataset.act === "signin", "signed out: yellow demo button left of Sign in"); ok(txt("fleetbody").includes("Sign in"), "signed out gates fleet");
 }
 
 async function graphMode() {

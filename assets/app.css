@@ -369,3 +369,7 @@
 .lib .list::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:99px}
 .lib .list::-webkit-scrollbar-track{background:transparent}
 @media (max-width:820px){.lib .list{max-height:none!important;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-bottom:2px}}
+/* signed-out header: yellow demo button left of Sign in */
+.authbtns{display:flex;gap:8px;align-items:center}
+.btn.demo{background:color-mix(in srgb,var(--warning) 16%,var(--card));border-color:color-mix(in srgb,var(--warning) 60%,var(--border));color:var(--warning);font-weight:600}
+.btn.demo:hover{background:color-mix(in srgb,var(--warning) 26%,var(--card));border-color:var(--warning)}
