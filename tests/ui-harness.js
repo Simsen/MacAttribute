@@ -28,7 +28,7 @@ async function demoMode() {
   // library
   ok(qa(".item").length === MACATTRIBUTE_LIBRARY.attributes.length, "library lists every attribute");
   type($("q"), "filevault"); ok(qa(".item").length === 1, "search filters to 1"); type($("q"), "");
-  click(qs('[data-cat="Security"]')); ok(qa(".item").length === 5, "category filter"); click(qs('[data-cat="All"]'));
+  click(qs('[data-cat="Security"]')); ok(qa(".item").length === MACATTRIBUTE_LIBRARY.attributes.filter(a => a.category === "Security").length && qa(".item").length > 0, "category filter"); click(qs('[data-cat="All"]'));
   await wait(() => txt("detail") && qa(".item .pill.good,.item .pill.warn").length > 0, "deployed pills");
   click(qs('.item[data-id="security-filevault"]'));
   ok(txt("detail").includes("v1.0.1") && txt("detail").includes("Tenant v1.0.0"), "detail: changelog + tenant version");

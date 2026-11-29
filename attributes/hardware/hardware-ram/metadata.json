@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "hardware-ram",
+  "name": "Physical Memory (GB)",
+  "category": "Hardware",
+  "version": "1.0.0",
+  "dataType": "integer",
+  "executionContext": "system",
+  "description": "Installed memory in whole GB.",
+  "exampleOutput": "16",
+  "minimumOS": "14.0",
+  "author": "Simsen, adapted from Microsoft",
+  "status": "preview",
+  "references": [
+    {
+      "title": "microsoft/shell-intune-samples: Physical RAM (MIT)",
+      "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Physical%20RAM"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Adapted from Microsoft's shell-intune-samples."
+    }
+  ]
+}

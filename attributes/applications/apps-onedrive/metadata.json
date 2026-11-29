@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "apps-onedrive",
+  "name": "OneDrive Version",
+  "category": "Applications",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "The installed OneDrive version, or Not installed.",
+  "exampleOutput": "26.213.1101",
+  "minimumOS": "14.0",
+  "author": "Simsen, adapted from Microsoft",
+  "status": "preview",
+  "references": [
+    {
+      "title": "microsoft/shell-intune-samples: Fetch OneDrive Version (MIT)",
+      "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Fetch%20OneDrive%20Version"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Adapted from Microsoft's shell-intune-samples."
+    }
+  ]
+}

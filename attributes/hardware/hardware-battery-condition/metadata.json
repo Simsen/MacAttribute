@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "hardware-battery-condition",
+  "name": "Battery Condition",
+  "category": "Hardware",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "The battery health reported by macOS, such as Normal or Service Recommended. No battery on desktops.",
+  "exampleOutput": "Normal",
+  "minimumOS": "14.0",
+  "author": "Simsen, adapted from Microsoft",
+  "status": "preview",
+  "references": [
+    {
+      "title": "microsoft/shell-intune-samples: Battery Condition (MIT)",
+      "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Battery%20Condition"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Adapted from Microsoft's shell-intune-samples."
+    }
+  ]
+}

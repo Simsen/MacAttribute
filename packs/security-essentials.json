@@ -8,6 +8,8 @@
     "security-local-admins",
     "security-local-admin-count",
     "security-firewall",
-    "security-sip"
+    "security-sip",
+    "security-gatekeeper",
+    "identity-user-admin"
   ]
 }

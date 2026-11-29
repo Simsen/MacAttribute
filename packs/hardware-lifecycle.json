@@ -7,6 +7,8 @@
     "hardware-battery-cycles",
     "hardware-arch",
     "hardware-free-disk",
-    "os-uptime-days"
+    "os-uptime-days",
+    "hardware-ram",
+    "hardware-battery-condition"
   ]
 }

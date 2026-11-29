@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "mdm-bootstrap-token",
+  "name": "Bootstrap Token Escrow",
+  "category": "Intune & MDM",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Whether the Mac's bootstrap token is escrowed to Intune. Needed for Platform SSO, software updates and Secure Token for new users.",
+  "exampleOutput": "Escrowed",
+  "minimumOS": "14.0",
+  "author": "Simsen, adapted from Microsoft",
+  "status": "preview",
+  "references": [
+    {
+      "title": "microsoft/shell-intune-samples: Check bootstrap token escrow status (MIT)",
+      "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Check%20bootstrap%20token%20escrow%20status"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Adapted from Microsoft's shell-intune-samples."
+    }
+  ]
+}

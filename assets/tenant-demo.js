@@ -34,6 +34,10 @@
         "privacy-airdrop": pick(["Contacts Only", "Contacts Only", "Everyone", "Off"]), "privacy-siri": r() < .6 ? "Off" : "On",
         "privacy-icloud-drive": r() < .7 ? "On" : "Off", "privacy-icloud-desktop-documents": r() < .35 ? "On" : "Off",
         "privacy-apple-intelligence": r() < .5 ? "Not restricted" : "Restricted: ChatGPT extension, ChatGPT sign-in", "apps-defender-pua": r() < .8 ? "Block" : "Audit",
+        "hardware-battery-condition": laptop ? (r() < .85 ? "Normal" : "Service Recommended") : "No battery", "security-gatekeeper": r() < .95 ? "On" : "Off",
+        "mdm-bootstrap-token": r() < .9 ? "Escrowed" : "Not escrowed", "identity-mdm-managed-user": user, "hardware-ram": pick([8, 16, 16, 24, 32]),
+        "apps-defender-running": r() < .92 ? "Running" : "Not running: wdavdaemon_enterprise", "identity-user-admin": admins ? "Admin" : "Standard",
+        "apps-edge": pick(["158.0.4370.45", "158.0.4370.45", "157.0.4356.62"]), "apps-onedrive": pick(["26.213.1101", "26.201.1022"]),
         "certs-expiry": "2027-0" + (1 + Math.floor(r() * 9)) + "-1" + Math.floor(r() * 9) + "T09:00:00Z",
       },
     };

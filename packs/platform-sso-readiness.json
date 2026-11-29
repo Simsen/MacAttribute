@@ -7,6 +7,8 @@
     "identity-psso",
     "identity-securetoken",
     "mdm-enrollment",
-    "os-version"
+    "os-version",
+    "mdm-bootstrap-token",
+    "identity-mdm-managed-user"
   ]
 }

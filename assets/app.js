@@ -490,7 +490,9 @@ const SHORT = { "security-local-admin-count": "Admins", "security-local-admins":
   "hardware-free-disk": "Free GB", "os-uptime-days": "Days up", "apps-defender": "Defender", "apps-company-portal": "Company Portal", "os-version": "macOS",
   "dev-rosetta": "Rosetta", "dev-homebrew": "Homebrew", "certs-expiry": "Cert expiry",
   "privacy-airdrop": "AirDrop", "privacy-siri": "Siri", "privacy-icloud-drive": "iCloud Drive", "privacy-icloud-desktop-documents": "iCloud Desk&Docs",
-  "privacy-apple-intelligence": "Apple Intelligence", "apps-defender-pua": "Defender PUA" };
+  "privacy-apple-intelligence": "Apple Intelligence", "apps-defender-pua": "Defender PUA",
+  "hardware-battery-condition": "Battery", "security-gatekeeper": "Gatekeeper", "mdm-bootstrap-token": "Bootstrap token", "identity-mdm-managed-user": "Managed user",
+  "hardware-ram": "RAM GB", "apps-defender-running": "Defender running", "identity-user-admin": "User admin", "apps-edge": "Edge", "apps-onedrive": "OneDrive" };
 const ALL_VIEW = "All deployed attributes";
 const F = { view: ALL_VIEW, fq: "", sortK: null, sortDir: 1, editing: false, draft: [] };
 /* column key = library id when the deployed attribute came from the library, else "tid:<guid>" */

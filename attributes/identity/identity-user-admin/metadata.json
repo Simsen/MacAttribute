@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../schema/attribute.schema.json",
+  "id": "identity-user-admin",
+  "name": "Signed-in User Is Admin",
+  "category": "Identity",
+  "version": "1.0.0",
+  "dataType": "string",
+  "executionContext": "system",
+  "description": "Whether the signed-in user is a local administrator. Track admin-rights removal per user.",
+  "exampleOutput": "Standard",
+  "minimumOS": "14.0",
+  "author": "Simsen, adapted from Microsoft",
+  "status": "preview",
+  "references": [
+    {
+      "title": "microsoft/shell-intune-samples: UserAccessLevel (MIT)",
+      "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/UserAccessLevel"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-29",
+      "changes": "Adapted from Microsoft's shell-intune-samples."
+    }
+  ]
+}

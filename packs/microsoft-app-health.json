@@ -5,6 +5,9 @@
   "description": "Check that the Microsoft agents are installed and up to date.",
   "attributes": [
     "apps-defender",
-    "apps-company-portal"
+    "apps-company-portal",
+    "apps-defender-running",
+    "apps-edge",
+    "apps-onedrive"
   ]
 }

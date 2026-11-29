@@ -109,7 +109,7 @@ node scripts/build-library.mjs --check   # schema, structure, generated files
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Spec and roadmap: [MacAttribute-Studio.md](MacAttribute-Studio.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Spec and roadmap: [MacAttribute-Studio.md](MacAttribute-Studio.md). Some scripts are adapted from Microsoft's MIT-licensed [shell-intune-samples](https://github.com/microsoft/shell-intune-samples); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Status
 
