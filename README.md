@@ -36,7 +36,7 @@
 | **Version tracking** | Knows which library version each Intune script runs, shows a diff and updates it with one click. |
 | **Fleet Explorer** | Join the results of many attributes per Mac. Filter, sort, save views, export CSV. |
 | **Your own tenant** | Multi-tenant Microsoft Entra sign-in with delegated permissions. |
-| **No backend** | Runs in your browser and talks directly to Microsoft Graph. No tenant data reaches a developer server. |
+| **No backend** | Runs in your browser and talks directly to Microsoft Graph. No tenant data reaches a developer server; only anonymous page visits are counted. |
 | **Open source** | Every script is plain zsh in this repo. Read it, test it, improve it. |
 
 ## Library
@@ -90,7 +90,9 @@ MacAttribute requests these **delegated Microsoft Graph permissions**:
 | `User.Read` | Identify the signed-in account and tenant. |
 | `DeviceManagementScripts.ReadWrite.All` | Create, update, assign and delete. **Requested only the first time you deploy.** |
 
-The app uses **MSAL.js with authorization code + PKCE** and no client secret. Tokens and tenant data stay in your browser and go only to Microsoft. There is no analytics or telemetry.
+The app uses **MSAL.js with authorization code + PKCE** and no client secret. Tokens and tenant data stay in your browser and go only to Microsoft.
+
+macattribute.app counts page visits with [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/): no cookies, no stored IP addresses, and nothing about your tenant, devices or scripts.
 
 > [!NOTE]
 > Delegated consent doesn't replace Intune RBAC. Every action runs as the signed-in admin and is limited by their Intune role.
@@ -128,7 +130,7 @@ Opening `index.html` from disk works for the library and Builder, but Microsoft 
 
 ### GitHub Pages
 
-`.github/workflows/deploy.yml` publishes to GitHub Pages on every push to `main`. It uses the committed `config.js`, unless the repo secrets `AZURE_CLIENT_ID` (and optionally `AZURE_TENANT_ID`) override it. Set your own domain in `CNAME`.
+`.github/workflows/deploy.yml` publishes to GitHub Pages on every push to `main`. It uses the committed `config.js`, unless the repo secrets `AZURE_CLIENT_ID` (and optionally `AZURE_TENANT_ID`) override it. Set your own domain in `CNAME`. The Cloudflare Web Analytics snippet is only added when the workflow runs in `Simsen/MacAttribute`, so forks don't report to it.
 
 ## Development
 
