@@ -160,6 +160,16 @@ async function graphMode() {
     && asg.body.deviceManagementScriptAssignments[0].target["@odata.type"] === "#microsoft.graph.groupAssignmentTarget", "assign body");
   click(qs('[data-act="deploydone"]'));
   await wait(() => qa("[data-dsel]").length === 3, "3 rows after deploy");
+  // deploy without any group → POST only, no assign call
+  const nAssign = calls.filter(c => c.url.endsWith("/assign")).length;
+  click(qs('nav [data-v="library"]')); click(qs('.item[data-id="hardware-arch"]')); click(qs('[data-act="deploy1"]'));
+  await wait(() => qa("[data-gpadd]").length === 3, "group search (unassigned)");
+  click($("dconfirm")); click($("dgo"));
+  await wait(() => qa("#dbody .prog li.ok").length === 1, "unassigned deploy done");
+  ok(txt("dbody").includes("not assigned") && calls.filter(c => c.url.endsWith("/assign")).length === nAssign
+    && calls.some(c => c.method === "POST" && c.url === BASE && c.body.fileName === "hardware-arch.sh"), "deploy without groups uploads only");
+  click(qs('[data-act="deploydone"]'));
+  await wait(() => qa("[data-dsel]").length === 4, "4 rows after unassigned deploy");
   // update FileVault → PATCH
   click(qa("[data-dsel]").find(r => r.textContent.includes("FileVault"))); click(qs('[data-dtab="version"]'));
   ok(qa(".diff .add").length > 0, "diff vs library");
@@ -176,14 +186,14 @@ async function graphMode() {
   const a2 = calls.find(c => c.url.endsWith("/s-1/assign")).body.deviceManagementScriptAssignments.map(x => x.target["@odata.type"].split(".").pop());
   ok(a2.includes("allDevicesAssignmentTarget") && a2.includes("exclusionGroupAssignmentTarget") && a2.includes("groupAssignmentTarget"), "assign: all devices + group + exclusion");
   // remove → DELETE
-  await wait(() => qa("[data-dsel]").length === 3, "list after assign");
+  await wait(() => qa("[data-dsel]").length === 4, "list after assign");
   click(qa("[data-dsel]").find(r => r.textContent.includes("Legacy"))); click(qs('[data-act="remove"]'));
   await wait(() => calls.some(c => c.method === "DELETE" && c.url === BASE + "/s-2"), "delete");
-  await wait(() => qa("[data-dsel]").length === 2, "row removed"); ok(true, "DELETE removes attribute");
+  await wait(() => qa("[data-dsel]").length === 3, "row removed"); ok(true, "DELETE removes attribute");
   // fleet joins run states across attributes
   click(qs('nav [data-v="fleet"]'));
   await wait(() => qa("#fbody tr").length >= 2 && !txt("fbody").includes("Loading"), "fleet rows");
-  ok(qa("#fhead th").length === 5 && txt("fhead").includes("FileVault") && txt("fhead").includes("SIP"), "default view = all deployed attributes");
+  ok(qa("#fhead th").length === 6 && txt("fhead").includes("FileVault") && txt("fhead").includes("SIP") && txt("fhead").includes("Arch"), "default view = all deployed attributes");
   $("savedview").value = "Security Overview"; $("savedview").dispatchEvent(new Event("change", { bubbles: true }));
   await wait(() => !txt("fbody").includes("Loading"), "security view");
   ok(txt("fleetbody").includes("Not deployed in this tenant") && txt("fhead").includes("FileVault"), "built-in view shows only deployed + lists missing");

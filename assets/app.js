@@ -569,7 +569,7 @@ function openDeploy(attrs) {
     <div class="alist">${attrs.map((a, i) => { const d = !a.custom && depByLib(a.id); return `<div class="arow"><div class="atop"><b class="grow">${esc(a.name)}</b><span class="pill type">${a.type}</span><span class="pill">${a.ctx === "user" ? "user" : "root"}</span><span class="pill">v${a.ver}</span>
       ${a.status === "preview" ? `<span class="pill warn">preview</span>` : ""}${d ? `<span class="pill ${hasUpdate(d) ? "warn" : "blue"}">${hasUpdate(d) ? `updates v${esc(d.libVer)}` : "replaces existing"}</span>` : `<span class="pill good">new</span>`}</div>
       <input type="text" class="dname" data-i="${i}" aria-label="Name in Intune for ${esc(a.name)}" value="${esc(d ? d.displayName : DEFAULT_PREFIX + a.name)}"></div>`; }).join("")}</div>
-    <div class="flabel" style="margin-bottom:6px">Assignments</div><div id="gp"></div>
+    <div class="flabel" style="margin-bottom:6px">Assignments <span class="hint" style="font-weight:400">· optional, leave empty to upload the script without assigning it</span></div><div id="gp"></div>
     ${preview ? `<p class="hint" style="margin:0 0 12px">⚠ ${preview} preview attribute${preview > 1 ? "s have" : " has"} not been validated under Intune yet. Start with a pilot group.</p>` : ""}
     <label class="confirm"><input type="checkbox" id="dconfirm"><span>I have reviewed ${attrs.length > 1 ? `all ${attrs.length} scripts` : "the script"}.${anyRoot ? ` Intune runs ${attrs.length > 1 ? "them" : "it"} <b>as root</b> on every targeted Mac.` : ""} Macs run custom attributes about every 8 hours, and results appear after the next check-in.</span></label>
   </div>
@@ -579,7 +579,7 @@ function openDeploy(attrs) {
 }
 async function doDeploy() {
   const asg = gpAssignment();
-  if (!asg.allDevices && !asg.include.length) { toast("Include at least one group or All devices"); return; }
+  const assignNone = !asg.allDevices && !asg.include.length && !asg.exclude.length;
   const names = [...document.querySelectorAll(".dname")].map(i => i.value.trim());
   if (names.some(n => !n)) { toast("Every attribute needs a name in Intune"); return; }
   /* open the consent popup synchronously from this click, before anything is awaited */
@@ -605,8 +605,12 @@ async function doDeploy() {
       let tid;
       if (ex) { msg("Updating script…"); await S.tenant.update(ex.tid, p); tid = ex.tid; }
       else { msg("Creating custom attribute…"); tid = await S.tenant.create(p); }
-      msg("Assigning…"); await S.tenant.assign(tid, asg);
-      li.className = "ok"; li.querySelector(".s").textContent = "✓"; msg(ex ? "Updated and assigned" : "Created and assigned");
+      /* No groups is fine: the script is uploaded unassigned. An existing deployment whose
+       * groups were all removed in the dialog gets its assignments cleared to match. */
+      const hadAsg = ex && (ex.allDevices || ex.include.length || ex.exclude.length);
+      if (!assignNone || hadAsg) { msg("Assigning…"); await S.tenant.assign(tid, asg); }
+      li.className = "ok"; li.querySelector(".s").textContent = "✓";
+      msg(assignNone ? (ex ? (hadAsg ? "Updated, assignments removed" : "Updated, not assigned") : "Uploaded, not assigned yet") : (ex ? "Updated and assigned" : "Created and assigned"));
       ok++; firstTid = firstTid || tid;
     } catch (e) { li.className = "no"; li.querySelector(".s").textContent = "✗"; msg(errText(e)); }
   }
