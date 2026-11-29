@@ -10,5 +10,11 @@
   "exampleOutput": "arm64",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "stable"
+  "status": "stable",
+  "actions": [
+    {
+      "when": "x86_64",
+      "then": "Intune assignment filters can target this directly (cpuArchitecture). Use this attribute in reports and plan the hardware refresh: Intel Macs lose macOS support first."
+    }
+  ]
 }

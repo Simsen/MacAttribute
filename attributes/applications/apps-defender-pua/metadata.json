@@ -17,6 +17,12 @@
       "url": "https://allthingscloud.blog/tracking-microsoft-defender-pua-policy-changes-with-intune-custom-attributes/"
     }
   ],
+  "actions": [
+    {
+      "when": "Audit / Off",
+      "then": "Set potentially unwanted applications to Block in an Endpoint security → Antivirus policy, after reviewing what Audit found."
+    }
+  ],
   "changelog": [
     {
       "version": "1.0.0",

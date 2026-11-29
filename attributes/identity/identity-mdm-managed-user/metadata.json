@@ -17,6 +17,16 @@
       "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Fetch%20MDM-Managed%20User"
     }
   ],
+  "actions": [
+    {
+      "when": "None",
+      "then": "The Mac was enrolled without a user (for example userless ADE). Check primary user and user-affinity settings if users should have one."
+    },
+    {
+      "when": "Different from primary user",
+      "then": "Someone else enrolled the Mac. Investigate and correct the primary user in Intune."
+    }
+  ],
   "changelog": [
     {
       "version": "1.0.0",

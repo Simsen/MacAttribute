@@ -10,5 +10,11 @@
   "exampleOutput": "2027-03-14T09:12:00Z",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "preview"
+  "status": "preview",
+  "actions": [
+    {
+      "when": "Date within 30 days",
+      "then": "Check that the SCEP or PKCS certificate profile renews. Expired certificates break Wi-Fi and VPN."
+    }
+  ]
 }

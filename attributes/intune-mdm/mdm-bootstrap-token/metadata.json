@@ -17,6 +17,16 @@
       "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Check%20bootstrap%20token%20escrow%20status"
     }
   ],
+  "actions": [
+    {
+      "when": "Not escrowed",
+      "then": "Needed for Platform SSO, software updates and Secure Token for new users. Have a Secure Token user sign in once, or run: sudo profiles install -type bootstraptoken."
+    },
+    {
+      "when": "Not supported by server",
+      "then": "The Mac isn't enrolled through ADE or isn't supervised. Re-enroll through Apple Business Manager."
+    }
+  ],
   "changelog": [
     {
       "version": "1.0.0",

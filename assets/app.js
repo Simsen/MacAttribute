@@ -21,7 +21,7 @@ const SITE = "https://macattribute.app";
 const LIB = window.MACATTRIBUTE_LIBRARY || { attributes: [], packs: [] };
 const ATTRS = LIB.attributes.map(a => ({ id: a.id, name: a.name, cat: a.category, type: a.dataType, ctx: a.executionContext, ver: a.version,
   desc: a.description, out: a.exampleOutput, script: a.script, os: a.minimumOS, status: a.status, path: a.path, author: a.author,
-  refs: a.references || [],
+  refs: a.references || [], actions: a.actions || [],
   changelog: a.changelog || [{ version: a.version, date: "", changes: "Initial release." }] }));
 const byId = id => ATTRS.find(a => a.id === id);
 const PACKS = LIB.packs.map(p => ({ id: p.id, n: p.name, d: p.description, ids: p.attributes }));
@@ -183,11 +183,39 @@ function renderLib() {
     <div class="meta"><span class="pill blue">${esc(a.cat)}</span><span class="pill type">${a.type}</span><span class="pill">${a.ctx === "user" ? "User context" : "Runs as root"}</span><span class="pill">v${a.ver}</span>${a.status !== "stable" ? `<span class="pill warn">${esc(a.status)}</span>` : ""}${depPill(a.id)}</div>
     <p>${esc(a.desc)}</p>
     <dl class="kv"><dt>ID</dt><dd>${a.id}</dd><dt>Example output</dt><dd>${esc(a.out)}</dd><dt>Supported</dt><dd>macOS ${esc(a.os)}+</dd><dt>Source</dt><dd><a href="https://github.com/Simsen/MacAttribute/tree/main/${esc(a.path)}" target="_blank" rel="noopener noreferrer">${esc(a.path)}/</a></dd></dl>
+    ${actionsBox(a)}
     <div class="code"><div class="bar"><span>${esc(a.path)}/script.zsh</span><button class="copy" data-copy="${esc(a.script)}">Copy</button></div><pre>${esc(a.script)}</pre></div>
     <div class="actions"><button class="btn" data-act="dl" data-id="${a.id}">Download</button><button class="btn" data-act="test" data-id="${a.id}">Test on this Mac…</button><button class="btn" data-act="customize" data-id="${a.id}">Customize</button>
       <button class="btn primary" data-act="deploy1" data-id="${a.id}">${d ? (hasUpdate(d) ? `Update to v${a.ver}…` : "Redeploy…") : "Deploy to Intune…"}</button></div>
     ${a.refs.length ? `<p class="refs">Inspired by ${a.refs.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>`).join(", ")}</p>` : ""}
     <section style="margin-top:18px"><h2>Version history</h2><ul class="versions">${a.changelog.map(c => `<li><b>v${esc(c.version)}</b> <span>${esc(c.date)}</span><br>${esc(c.changes)}</li>`).join("")}</ul></section>`;
+}
+
+/* "What to do with the result": per-attribute guidance from metadata.actions */
+function actionsBox(a, compact) {
+  if (!a || !a.actions.length) return "";
+  const rows = a.actions.map(x => `<tr><td><span class="when">${esc(x.when)}</span></td><td>${esc(x.then)}</td></tr>`).join("");
+  return `<div class="actbox${compact ? " compact" : ""}"><div class="acthead"><b>What to do with the result</b><button class="linkbtn" data-act="guide">How results drive policies and apps →</button></div>
+    <table><tbody>${rows}</tbody></table></div>`;
+}
+function openGuide() {
+  openModal(`${dh("Using attribute results in policies and apps", "Custom attributes measure. You decide what to change, and where.")}<div class="db guide">
+    <ol class="gsteps">
+      <li><strong class="gt">Measure first</strong><span>Deploy the attribute to all Macs, or the <b>Privacy Review</b> pack, a week or two before you restrict anything. Results come in as each Mac runs the script and checks in.</span></li>
+      <li><strong class="gt">Find the Macs that need action</strong><span>In <b>Fleet Explorer</b>, filter on a value (for example <code>Off</code> or <code>Not escrowed</code>) and sort the columns. Each attribute's <b>What to do with the result</b> table says what each value means.</span></li>
+      <li><strong class="gt">Talk to the users</strong><span>Before you block something people use, such as iCloud Desktop &amp; Documents or AirDrop, export the list (<b>Export CSV</b>), tell the affected users, and give them an alternative such as OneDrive.</span></li>
+      <li><strong class="gt">Act with a policy, app or script</strong><span>Assign the fix (FileVault policy, Defender, Company Portal, a Restrictions profile) to a group that contains those Macs. See the limits below.</span></li>
+      <li><strong class="gt">Track progress</strong><span>Leave the attribute deployed. Device results and Fleet Explorer show the change as Macs report. <b>Export JSON/CSV</b> to share it or load it into Power BI.</span></li>
+    </ol>
+    <div class="glimit"><b>What Intune can and can't target on</b>
+      <ul>
+        <li><b>Assignment filters</b> for macOS support properties like model, OS version, CPU architecture, ownership and device name. They <b>can't read custom attribute values</b>. If a filter property already covers your case (for example Intel vs Apple silicon), use the filter directly.</li>
+        <li><b>Entra dynamic groups</b> can't read custom attribute values either. They can read <code>extensionAttribute1–15</code> on the Entra device, so an automation (Azure Automation or a Logic App calling Microsoft Graph) can copy a result there and a dynamic group can pick it up.</li>
+        <li><b>Simplest route</b>: export the Macs that need action and add them to a static Entra group, then assign the policy or app to that group. Remove them again once the attribute shows they're fixed.</li>
+        <li><b>Compliance</b>: custom compliance for macOS was on Microsoft's 2026 roadmap. Check its current status on Microsoft Learn before you rely on attribute values for compliance.</li>
+      </ul></div>
+    <p class="hint">The measure-first approach is inspired by Oktay Sari's <a href="https://allthingscloud.blog/macos-impact-analysis-intune/" target="_blank" rel="noopener noreferrer">macOS Impact Analysis with Intune: Measure Twice, Restrict Once</a>.</p>
+  </div><div class="df"><span class="grow"></span><button class="btn primary" data-act="close">Got it</button></div>`);
 }
 
 /* Right pane while several attributes are ticked: review them and deploy or export together */
@@ -381,7 +409,8 @@ function renderDDetail() {
     body = `<div class="toolrow"><input type="search" id="rq" placeholder="Filter devices or values…" style="flex:1;min-width:180px" value="${esc(S.rq)}">
       <select id="rstate"><option value="">All states</option><option value="success">Success</option><option value="failed">Failed</option><option value="pending">Pending</option></select>
       <button class="btn" data-act="rrefresh">Refresh</button><button class="btn" data-act="rcsv">Export CSV</button></div>
-      <div class="tablewrap"><table><thead><tr><th>Device</th><th>User</th><th>State</th><th>Value</th><th>Last run</th></tr></thead><tbody id="rbody"></tbody></table></div>`;
+      <div class="tablewrap"><table><thead><tr><th>Device</th><th>User</th><th>State</th><th>Value</th><th>Last run</th></tr></thead><tbody id="rbody"></tbody></table></div>
+      ${a ? actionsBox(a, true) : `<p class="hint" style="margin-top:12px"><button class="linkbtn" data-act="guide">How results drive policies and apps →</button></p>`}`;
   } else if (S.dtab === "assign") {
     GP = newGP({ include: d.include.slice(), exclude: d.exclude.slice(), allDevices: d.allDevices });
     body = `<p class="hint" style="margin:0 0 10px">Saving replaces the attribute's assignments in Intune. Excluded groups win over included groups.</p><div id="gp"></div>
@@ -539,7 +568,7 @@ function renderFleet() {
     <button class="btn" data-act="editview">${F.editing ? "Close editor" : "Customize columns"}</button>
     ${custom[F.view] ? `<button class="btn danger" data-act="delview">Delete view</button>` : ""}
     <input id="fq" type="search" placeholder="Filter devices…" style="flex:1;min-width:180px" value="${esc(F.fq)}">
-    <button class="btn" data-act="frefresh">Refresh</button><button class="btn" data-act="fcsv">Export CSV</button>
+    <button class="btn" data-act="frefresh">Refresh</button><button class="btn" data-act="fcsv">Export CSV</button><button class="btn" data-act="guide" title="How to act on these results">? Act on results</button>
   </div>
   ${missing.length ? `<p class="hint" style="margin:-4px 0 12px">Not deployed in this tenant, so not shown: ${missing.map(k => esc(SHORT[k] || byId(k)?.name || k)).join(", ")}. <button class="linkbtn" data-act="deploymissing" data-ids="${missing.filter(byId).join(",")}">Deploy them…</button></p>` : ""}
   <div id="colpicker"></div>
@@ -750,6 +779,7 @@ document.addEventListener("click", e => {
     case "pickall": libRows().forEach(x => S.picked.add(x.id)); renderLib(); break;
     case "pickclear": S.picked.clear(); S.peek = false; renderLib(); break;
     case "selback": S.peek = false; renderLib(); break;
+    case "guide": openGuide(); break;
     case "pickone": S.picked.add(t.dataset.id); renderLib(); break;
     case "selopen": S.selOpen = S.selOpen === t.dataset.id ? null : t.dataset.id; renderLib(); break;
     case "unpick": S.picked.delete(t.dataset.id); if (S.selOpen === t.dataset.id) S.selOpen = null; renderLib(); break;

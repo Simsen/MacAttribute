@@ -17,6 +17,12 @@
       "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
     }
   ],
+  "actions": [
+    {
+      "when": "On",
+      "then": "Measure first. If you need to block it, use a settings catalog Restrictions profile (Allow Assistant) and tell users before you do."
+    }
+  ],
   "changelog": [
     {
       "version": "1.0.0",

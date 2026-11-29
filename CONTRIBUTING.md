@@ -33,6 +33,18 @@ Handle the login window and FileVault pre-boot: there is no console user then. N
 
 Profile restrictions (`com.apple.applicationaccess`) live in `/Library/Managed Preferences/` (device) and `/Library/Managed Preferences/<user>/` (user). Report them as `Blocked by profile` so admins can tell policy from user choice.
 
+### Tell admins what to do with the result
+
+Add an `actions` list to `metadata.json`: for each value that needs attention, what the admin should do in Intune. It shows as **What to do with the result** on the attribute page and under Device results.
+
+```json
+"actions": [
+  { "when": "Off", "then": "Assign a FileVault policy (Endpoint security → Disk encryption) to these Macs." }
+]
+```
+
+Remember that assignment filters and Entra dynamic groups can't read custom attribute values. Don't suggest targeting that Intune can't do.
+
 ### Credit and licensing
 
 If an attribute was inspired by a blog post or someone else's script, list it under `references` in `metadata.json`. Write the script yourself: don't copy code from sources whose license (for example GPL) is not compatible with this repository.

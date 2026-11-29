@@ -10,5 +10,11 @@
   "exampleOutput": "1",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "stable"
+  "status": "stable",
+  "actions": [
+    {
+      "when": "Greater than 0",
+      "then": "Sort by count to find Macs with extra admins. Use the Local Administrators attribute to see who they are."
+    }
+  ]
 }

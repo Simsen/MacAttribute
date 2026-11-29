@@ -10,5 +10,15 @@
   "exampleOutput": "ADE",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "stable"
+  "status": "stable",
+  "actions": [
+    {
+      "when": "User-approved",
+      "then": "Fewer management capabilities than ADE. Plan re-enrollment through Apple Business Manager for full supervision."
+    },
+    {
+      "when": "Not enrolled",
+      "then": "Investigate: the Mac reported results but isn't MDM-enrolled."
+    }
+  ]
 }

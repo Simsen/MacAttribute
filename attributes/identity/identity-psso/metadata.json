@@ -10,5 +10,15 @@
   "exampleOutput": "Registered",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "preview"
+  "status": "preview",
+  "actions": [
+    {
+      "when": "Not registered / Pending",
+      "then": "Users have to finish the Platform SSO registration prompt. Check that Company Portal is current and that the bootstrap token is escrowed."
+    },
+    {
+      "when": "Registered",
+      "then": "Ready. Use the Platform SSO Readiness pack to track the rollout."
+    }
+  ]
 }

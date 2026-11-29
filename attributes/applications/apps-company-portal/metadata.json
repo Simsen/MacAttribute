@@ -10,5 +10,11 @@
   "exampleOutput": "5.2610.0",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "stable"
+  "status": "stable",
+  "actions": [
+    {
+      "when": "Not installed / old",
+      "then": "Assign Company Portal as a required app. Platform SSO needs a current version."
+    }
+  ]
 }

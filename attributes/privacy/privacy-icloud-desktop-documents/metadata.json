@@ -17,6 +17,12 @@
       "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
     }
   ],
+  "actions": [
+    {
+      "when": "On",
+      "then": "Files live in iCloud. Blocking this without warning can hide them from the user. Move them to OneDrive (Known Folder Move) first, then restrict."
+    }
+  ],
   "changelog": [
     {
       "version": "1.0.0",

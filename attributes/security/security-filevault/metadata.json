@@ -11,6 +11,20 @@
   "minimumOS": "14.0",
   "author": "Simsen",
   "status": "stable",
+  "actions": [
+    {
+      "when": "Off",
+      "then": "Assign a FileVault policy (Endpoint security → Disk encryption) to these Macs, with the recovery key escrowed to Intune."
+    },
+    {
+      "when": "Encrypting",
+      "then": "Nothing to do yet. Check again after the next check-in."
+    },
+    {
+      "when": "On",
+      "then": "Compliant. Confirm the recovery key is escrowed in Intune under the device's Recovery keys."
+    }
+  ],
   "changelog": [
     {
       "version": "1.0.1",

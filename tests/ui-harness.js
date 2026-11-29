@@ -28,6 +28,8 @@ async function demoMode() {
   // library
   ok(qa(".item").length === MACATTRIBUTE_LIBRARY.attributes.length, "library lists every attribute");
   type($("q"), "filevault"); ok(qa(".item").length === 1, "search filters to 1"); type($("q"), "");
+  click(qs('.item[data-id="security-filevault"]')); ok(qs("#detail .actbox") && txt("detail").includes("What to do with the result") && txt("detail").includes("Disk encryption"), "attribute page shows result guidance");
+  click(qs('#detail [data-act="guide"]')); ok(txt("dialog").includes("Measure first") && txt("dialog").includes("extensionAttribute1"), "guide opens with workflow and limits"); click(qs('[data-act="close"]'));
   click(qs('[data-cat="Security"]')); ok(qa(".item").length === MACATTRIBUTE_LIBRARY.attributes.filter(a => a.category === "Security").length && qa(".item").length > 0, "category filter"); click(qs('[data-cat="All"]'));
   await wait(() => txt("detail") && qa(".item .pill.good,.item .pill.warn").length > 0, "deployed pills");
   click(qs('.item[data-id="security-filevault"]'));

@@ -10,5 +10,11 @@
   "exampleOutput": "Not installed",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "stable"
+  "status": "stable",
+  "actions": [
+    {
+      "when": "Installed",
+      "then": "Intel-only apps are still in use. Find them before Rosetta goes away in a future macOS."
+    }
+  ]
 }

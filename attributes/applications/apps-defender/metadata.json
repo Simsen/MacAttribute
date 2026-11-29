@@ -10,5 +10,15 @@
   "exampleOutput": "101.25092.0004",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "stable"
+  "status": "stable",
+  "actions": [
+    {
+      "when": "Not installed",
+      "then": "Assign Microsoft Defender as a required app with its system extension, full disk access and network filter profiles."
+    },
+    {
+      "when": "Older version",
+      "then": "Check Microsoft AutoUpdate (MAU) settings."
+    }
+  ]
 }

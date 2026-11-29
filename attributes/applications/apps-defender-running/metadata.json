@@ -17,6 +17,16 @@
       "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/checkDefenderRunning"
     }
   ],
+  "actions": [
+    {
+      "when": "Not running",
+      "then": "Usually a missing system extension or full disk access approval. Check the Defender onboarding profiles."
+    },
+    {
+      "when": "Not installed",
+      "then": "Assign Microsoft Defender first."
+    }
+  ],
   "changelog": [
     {
       "version": "1.0.0",

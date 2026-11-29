@@ -10,5 +10,11 @@
   "exampleOutput": "27.2.1 (25C101)",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "stable"
+  "status": "stable",
+  "actions": [
+    {
+      "when": "Behind your target",
+      "then": "Intune assignment filters can target this directly (operatingSystemVersion). Enforce updates with a macOS software update policy, and use this attribute for the exact build."
+    }
+  ]
 }

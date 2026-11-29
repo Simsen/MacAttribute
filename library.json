@@ -12,6 +12,12 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "actions": [
+        {
+          "when": "Not installed / old",
+          "then": "Assign Company Portal as a required app. Platform SSO needs a current version."
+        }
+      ],
       "path": "attributes/applications/apps-company-portal",
       "script": "#!/bin/zsh\nAPP=\"/Applications/Company Portal.app\"\n[[ -d \"$APP\" ]] && /usr/libexec/PlistBuddy -c \"Print :CFBundleShortVersionString\" \"$APP/Contents/Info.plist\" || echo \"Not installed\""
     },
@@ -27,6 +33,16 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "actions": [
+        {
+          "when": "Not installed",
+          "then": "Assign Microsoft Defender as a required app with its system extension, full disk access and network filter profiles."
+        },
+        {
+          "when": "Older version",
+          "then": "Check Microsoft AutoUpdate (MAU) settings."
+        }
+      ],
       "path": "attributes/applications/apps-defender",
       "script": "#!/bin/zsh\nMDATP=/usr/local/bin/mdatp\nif [[ -x \"$MDATP\" ]]; then\n  \"$MDATP\" health --field app_version 2>/dev/null | /usr/bin/tr -d '\"'\nelse\n  echo \"Not installed\"\nfi"
     },
@@ -46,6 +62,12 @@
         {
           "title": "allthingscloud.blog: Tracking Defender PUA policy changes with Intune custom attributes",
           "url": "https://allthingscloud.blog/tracking-microsoft-defender-pua-policy-changes-with-intune-custom-attributes/"
+        }
+      ],
+      "actions": [
+        {
+          "when": "Audit / Off",
+          "then": "Set potentially unwanted applications to Block in an Endpoint security → Antivirus policy, after reviewing what Audit found."
         }
       ],
       "changelog": [
@@ -76,6 +98,16 @@
           "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/checkDefenderRunning"
         }
       ],
+      "actions": [
+        {
+          "when": "Not running",
+          "then": "Usually a missing system extension or full disk access approval. Check the Defender onboarding profiles."
+        },
+        {
+          "when": "Not installed",
+          "then": "Assign Microsoft Defender first."
+        }
+      ],
       "changelog": [
         {
           "version": "1.0.0",
@@ -102,6 +134,16 @@
         {
           "title": "microsoft/shell-intune-samples: Fetch Microsoft Edge Version (MIT)",
           "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Fetch%20Microsoft%20Edge%20Version"
+        }
+      ],
+      "actions": [
+        {
+          "when": "Not installed",
+          "then": "Assign Microsoft Edge as a required app."
+        },
+        {
+          "when": "Older version",
+          "then": "Check Microsoft AutoUpdate (MAU) or Edge update settings."
         }
       ],
       "changelog": [
@@ -132,6 +174,12 @@
           "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Fetch%20OneDrive%20Version"
         }
       ],
+      "actions": [
+        {
+          "when": "Not installed",
+          "then": "Assign OneDrive, then use Known Folder Move settings if you plan to block iCloud Desktop & Documents."
+        }
+      ],
       "changelog": [
         {
           "version": "1.0.0",
@@ -154,6 +202,12 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "preview",
+      "actions": [
+        {
+          "when": "Date within 30 days",
+          "then": "Check that the SCEP or PKCS certificate profile renews. Expired certificates break Wi-Fi and VPN."
+        }
+      ],
       "path": "attributes/certificates/certs-expiry",
       "script": "#!/bin/zsh\nPATTERN=\"CN=${HOST:-$(/bin/hostname -s)}\"\npem=$(/usr/bin/security find-certificate -a -p -c \"$PATTERN\" /Library/Keychains/System.keychain 2>/dev/null)\n[[ -z \"$pem\" ]] && { echo \"1970-01-01T00:00:00Z\"; exit 0; }\nend=$(echo \"$pem\" | /usr/bin/openssl x509 -noout -enddate | /usr/bin/cut -d= -f2)\n/bin/date -j -u -f \"%b %e %T %Y %Z\" \"$end\" \"+%Y-%m-%dT%H:%M:%SZ\""
     },
@@ -169,6 +223,12 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "actions": [
+        {
+          "when": "Installed",
+          "then": "Developer tooling outside your app catalogue. Review it, or audit it before allowing it."
+        }
+      ],
       "path": "attributes/developer/dev-homebrew",
       "script": "#!/bin/zsh\n[[ -x /opt/homebrew/bin/brew || -x /usr/local/bin/brew ]] && echo \"Installed\" || echo \"Not installed\""
     },
@@ -184,6 +244,12 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "actions": [
+        {
+          "when": "Installed",
+          "then": "Intel-only apps are still in use. Find them before Rosetta goes away in a future macOS."
+        }
+      ],
       "path": "attributes/developer/dev-rosetta",
       "script": "#!/bin/zsh\n[[ \"$(/usr/bin/uname -m)\" != \"arm64\" ]] && { echo \"Not applicable\"; exit 0; }\n/usr/bin/pgrep -q oahd && echo \"Installed\" || echo \"Not installed\""
     },
@@ -199,6 +265,12 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "actions": [
+        {
+          "when": "x86_64",
+          "then": "Intune assignment filters can target this directly (cpuArchitecture). Use this attribute in reports and plan the hardware refresh: Intel Macs lose macOS support first."
+        }
+      ],
       "path": "attributes/hardware/hardware-arch",
       "script": "#!/bin/zsh\n/usr/bin/uname -m"
     },
@@ -218,6 +290,12 @@
         {
           "title": "microsoft/shell-intune-samples: Battery Condition (MIT)",
           "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Battery%20Condition"
+        }
+      ],
+      "actions": [
+        {
+          "when": "Service Recommended",
+          "then": "Plan battery service with the user before the Mac fails in the field."
         }
       ],
       "changelog": [
@@ -242,6 +320,16 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "actions": [
+        {
+          "when": "Over 1000",
+          "then": "Plan battery service or replacement."
+        },
+        {
+          "when": "-1",
+          "then": "Desktop Mac without a battery. Ignore."
+        }
+      ],
       "changelog": [
         {
           "version": "1.1.0",
@@ -269,6 +357,12 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "actions": [
+        {
+          "when": "Under 25 GB",
+          "then": "macOS updates may fail. Contact the user or deploy a cleanup script before the next update deadline."
+        }
+      ],
       "path": "attributes/hardware/hardware-free-disk",
       "script": "#!/bin/zsh\n/bin/df -k /System/Volumes/Data | /usr/bin/awk 'NR==2{printf \"%d\\n\", $4/1048576}'"
     },
@@ -288,6 +382,12 @@
         {
           "title": "microsoft/shell-intune-samples: Physical RAM (MIT)",
           "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Physical%20RAM"
+        }
+      ],
+      "actions": [
+        {
+          "when": "8",
+          "then": "Exclude these Macs from heavy apps, or prioritise them in the refresh plan."
         }
       ],
       "changelog": [
@@ -318,6 +418,16 @@
           "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Fetch%20MDM-Managed%20User"
         }
       ],
+      "actions": [
+        {
+          "when": "None",
+          "then": "The Mac was enrolled without a user (for example userless ADE). Check primary user and user-affinity settings if users should have one."
+        },
+        {
+          "when": "Different from primary user",
+          "then": "Someone else enrolled the Mac. Investigate and correct the primary user in Intune."
+        }
+      ],
       "changelog": [
         {
           "version": "1.0.0",
@@ -340,6 +450,16 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "preview",
+      "actions": [
+        {
+          "when": "Not registered / Pending",
+          "then": "Users have to finish the Platform SSO registration prompt. Check that Company Portal is current and that the bootstrap token is escrowed."
+        },
+        {
+          "when": "Registered",
+          "then": "Ready. Use the Platform SSO Readiness pack to track the rollout."
+        }
+      ],
       "path": "attributes/identity/identity-psso",
       "script": "#!/bin/zsh\n# Run in user context\nout=$(/usr/bin/app-sso platform -s 2>/dev/null)\nif [[ -z \"$out\" ]]; then echo \"Unavailable\"\nelif echo \"$out\" | /usr/bin/grep -q \"registrationCompleted : true\"; then echo \"Registered\"\nelif echo \"$out\" | /usr/bin/grep -q \"Device Configuration:\" && ! echo \"$out\" | /usr/bin/grep -A1 \"Device Configuration:\" | /usr/bin/grep -q \"(null)\"; then echo \"Pending\"\nelse echo \"Not registered\"; fi"
     },
@@ -355,6 +475,12 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "preview",
+      "actions": [
+        {
+          "when": "None",
+          "then": "No user can unlock FileVault or install updates. Make sure the bootstrap token is escrowed, then have the user sign in once."
+        }
+      ],
       "path": "attributes/identity/identity-securetoken",
       "script": "#!/bin/zsh\nusers=()\nfor u in $(/usr/bin/dscl . -list /Users UniqueID | /usr/bin/awk '$2>=500{print $1}'); do\n  /usr/sbin/sysadminctl -secureTokenStatus \"$u\" 2>&1 | /usr/bin/grep -q \"ENABLED\" && users+=(\"$u\")\ndone\necho ${(j:, :)users:-None}"
     },
@@ -374,6 +500,12 @@
         {
           "title": "microsoft/shell-intune-samples: UserAccessLevel (MIT)",
           "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/UserAccessLevel"
+        }
+      ],
+      "actions": [
+        {
+          "when": "Admin",
+          "then": "The daily user has admin rights. Start with these Macs when you roll out standard-user accounts."
         }
       ],
       "changelog": [
@@ -404,6 +536,16 @@
           "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Check%20bootstrap%20token%20escrow%20status"
         }
       ],
+      "actions": [
+        {
+          "when": "Not escrowed",
+          "then": "Needed for Platform SSO, software updates and Secure Token for new users. Have a Secure Token user sign in once, or run: sudo profiles install -type bootstraptoken."
+        },
+        {
+          "when": "Not supported by server",
+          "then": "The Mac isn't enrolled through ADE or isn't supervised. Re-enroll through Apple Business Manager."
+        }
+      ],
       "changelog": [
         {
           "version": "1.0.0",
@@ -426,6 +568,16 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "actions": [
+        {
+          "when": "User-approved",
+          "then": "Fewer management capabilities than ADE. Plan re-enrollment through Apple Business Manager for full supervision."
+        },
+        {
+          "when": "Not enrolled",
+          "then": "Investigate: the Mac reported results but isn't MDM-enrolled."
+        }
+      ],
       "path": "attributes/intune-mdm/mdm-enrollment",
       "script": "#!/bin/zsh\ns=$(/usr/bin/profiles status -type enrollment 2>/dev/null)\nif echo \"$s\" | /usr/bin/grep -q \"Enrolled via DEP: Yes\"; then echo \"ADE\"\nelif echo \"$s\" | /usr/bin/grep -q \"MDM enrollment: Yes\"; then echo \"User-approved\"\nelse echo \"Not enrolled\"; fi"
     },
@@ -441,6 +593,12 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "actions": [
+        {
+          "when": "Over 14",
+          "then": "Updates are probably waiting for a restart. Nudge users or set a deferral deadline in your update policy."
+        }
+      ],
       "path": "attributes/operating-system/os-uptime-days",
       "script": "#!/bin/zsh\nboot=$(/usr/sbin/sysctl -n kern.boottime | /usr/bin/awk -F'[ ,]' '{print $4}')\necho $(( ( $(/bin/date +%s) - boot ) / 86400 ))"
     },
@@ -456,6 +614,12 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "actions": [
+        {
+          "when": "Behind your target",
+          "then": "Intune assignment filters can target this directly (operatingSystemVersion). Enforce updates with a macOS software update policy, and use this attribute for the exact build."
+        }
+      ],
       "path": "attributes/operating-system/os-version",
       "script": "#!/bin/zsh\necho \"$(/usr/bin/sw_vers -productVersion) ($(/usr/bin/sw_vers -buildVersion))\""
     },
@@ -475,6 +639,16 @@
         {
           "title": "allthingscloud.blog: macOS Impact Analysis with Intune",
           "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
+        }
+      ],
+      "actions": [
+        {
+          "when": "Everyone",
+          "then": "Highest priority. Restrict AirDrop with a settings catalog Restrictions profile, or set it to Contacts Only, after telling users."
+        },
+        {
+          "when": "Blocked by profile",
+          "then": "Already managed. Nothing to do."
         }
       ],
       "changelog": [
@@ -505,6 +679,12 @@
           "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
         }
       ],
+      "actions": [
+        {
+          "when": "Not restricted",
+          "then": "Decide your AI policy, then turn off features such as Writing Tools or the ChatGPT extension with settings catalog Restrictions."
+        }
+      ],
       "changelog": [
         {
           "version": "1.0.0",
@@ -531,6 +711,12 @@
         {
           "title": "allthingscloud.blog: macOS Impact Analysis with Intune",
           "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
+        }
+      ],
+      "actions": [
+        {
+          "when": "On",
+          "then": "Files live in iCloud. Blocking this without warning can hide them from the user. Move them to OneDrive (Known Folder Move) first, then restrict."
         }
       ],
       "changelog": [
@@ -561,6 +747,12 @@
           "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
         }
       ],
+      "actions": [
+        {
+          "when": "On",
+          "then": "Company data may sync to personal iCloud. Move users to OneDrive before blocking iCloud Drive with a Restrictions profile."
+        }
+      ],
       "changelog": [
         {
           "version": "1.0.0",
@@ -589,6 +781,12 @@
           "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
         }
       ],
+      "actions": [
+        {
+          "when": "On",
+          "then": "Measure first. If you need to block it, use a settings catalog Restrictions profile (Allow Assistant) and tell users before you do."
+        }
+      ],
       "changelog": [
         {
           "version": "1.0.0",
@@ -611,6 +809,20 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "actions": [
+        {
+          "when": "Off",
+          "then": "Assign a FileVault policy (Endpoint security → Disk encryption) to these Macs, with the recovery key escrowed to Intune."
+        },
+        {
+          "when": "Encrypting",
+          "then": "Nothing to do yet. Check again after the next check-in."
+        },
+        {
+          "when": "On",
+          "then": "Compliant. Confirm the recovery key is escrowed in Intune under the device's Recovery keys."
+        }
+      ],
       "changelog": [
         {
           "version": "1.0.1",
@@ -638,6 +850,16 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "actions": [
+        {
+          "when": "Off",
+          "then": "Assign a macOS firewall policy (Endpoint security → Firewall)."
+        },
+        {
+          "when": "On / Block all",
+          "then": "Compliant. Block all can break apps that need incoming connections, so check with the users."
+        }
+      ],
       "path": "attributes/security/security-firewall",
       "script": "#!/bin/zsh\nstate=$(/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate 2>/dev/null | /usr/bin/grep -o 'State = [0-9]' | /usr/bin/awk '{print $3}')\ncase \"$state\" in\n  0) echo \"Off\" ;; 1) echo \"On\" ;; 2) echo \"Block all\" ;; *) echo \"Unknown\" ;;\nesac"
     },
@@ -657,6 +879,12 @@
         {
           "title": "microsoft/shell-intune-samples: Check Gatekeeper Status (MIT)",
           "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Check%20Gatekeeper%20Status"
+        }
+      ],
+      "actions": [
+        {
+          "when": "Off",
+          "then": "Turn it back on with a settings catalog profile (System Policy Control → Enable Assessment) and ask why it was turned off."
         }
       ],
       "changelog": [
@@ -681,6 +909,12 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "actions": [
+        {
+          "when": "Greater than 0",
+          "then": "Sort by count to find Macs with extra admins. Use the Local Administrators attribute to see who they are."
+        }
+      ],
       "path": "attributes/security/security-local-admin-count",
       "script": "#!/bin/zsh\nmembers=$(/usr/bin/dscl . -read /Groups/admin GroupMembership 2>/dev/null | /usr/bin/cut -d ' ' -f 2-)\nlist=(${(s: :)members})\nlist=(${list:#root})\necho ${#list}"
     },
@@ -696,6 +930,12 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "actions": [
+        {
+          "when": "Any name",
+          "then": "Plan admin-rights removal: compare with your approved admin list, then remove rights with a script or your privilege-management tool."
+        }
+      ],
       "path": "attributes/security/security-local-admins",
       "script": "#!/bin/zsh\n# Members of the local admin group, excluding root\nmembers=$(/usr/bin/dscl . -read /Groups/admin GroupMembership 2>/dev/null | /usr/bin/cut -d ' ' -f 2-)\nlist=(${(s: :)members})\nlist=(${list:#root})\necho ${(j:, :)list:-None}"
     },
@@ -711,6 +951,12 @@
       "minimumOS": "14.0",
       "author": "Simsen",
       "status": "stable",
+      "actions": [
+        {
+          "when": "Disabled",
+          "then": "Can't be fixed remotely: it needs Recovery (csrutil enable). Treat the Mac as untrusted, investigate, and consider a wipe and re-enrollment."
+        }
+      ],
       "path": "attributes/security/security-sip",
       "script": "#!/bin/zsh\n/usr/bin/csrutil status 2>/dev/null | /usr/bin/grep -q \"enabled\" && echo \"Enabled\" || echo \"Disabled\""
     }

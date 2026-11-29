@@ -10,5 +10,11 @@
   "exampleOutput": "simon, itadmin",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "stable"
+  "status": "stable",
+  "actions": [
+    {
+      "when": "Any name",
+      "then": "Plan admin-rights removal: compare with your approved admin list, then remove rights with a script or your privilege-management tool."
+    }
+  ]
 }

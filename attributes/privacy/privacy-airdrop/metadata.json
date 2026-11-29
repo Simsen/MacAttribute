@@ -17,6 +17,16 @@
       "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
     }
   ],
+  "actions": [
+    {
+      "when": "Everyone",
+      "then": "Highest priority. Restrict AirDrop with a settings catalog Restrictions profile, or set it to Contacts Only, after telling users."
+    },
+    {
+      "when": "Blocked by profile",
+      "then": "Already managed. Nothing to do."
+    }
+  ],
   "changelog": [
     {
       "version": "1.0.0",

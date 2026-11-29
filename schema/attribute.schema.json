@@ -134,6 +134,26 @@
           }
         }
       }
+    },
+    "actions": {
+      "type": "array",
+      "description": "What an admin should do for a given result. Shown on the attribute page.",
+      "items": {
+        "type": "object",
+        "required": [
+          "when",
+          "then"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "when": {
+            "type": "string"
+          },
+          "then": {
+            "type": "string"
+          }
+        }
+      }
     }
   }
 }

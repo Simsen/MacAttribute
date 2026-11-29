@@ -10,5 +10,11 @@
   "exampleOutput": "Installed",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "stable"
+  "status": "stable",
+  "actions": [
+    {
+      "when": "Installed",
+      "then": "Developer tooling outside your app catalogue. Review it, or audit it before allowing it."
+    }
+  ]
 }

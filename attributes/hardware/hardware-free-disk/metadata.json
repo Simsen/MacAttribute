@@ -10,5 +10,11 @@
   "exampleOutput": "212",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "stable"
+  "status": "stable",
+  "actions": [
+    {
+      "when": "Under 25 GB",
+      "then": "macOS updates may fail. Contact the user or deploy a cleanup script before the next update deadline."
+    }
+  ]
 }

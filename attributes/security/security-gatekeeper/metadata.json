@@ -17,6 +17,12 @@
       "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Check%20Gatekeeper%20Status"
     }
   ],
+  "actions": [
+    {
+      "when": "Off",
+      "then": "Turn it back on with a settings catalog profile (System Policy Control → Enable Assessment) and ask why it was turned off."
+    }
+  ],
   "changelog": [
     {
       "version": "1.0.0",

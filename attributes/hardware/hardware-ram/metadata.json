@@ -17,6 +17,12 @@
       "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Physical%20RAM"
     }
   ],
+  "actions": [
+    {
+      "when": "8",
+      "then": "Exclude these Macs from heavy apps, or prioritise them in the refresh plan."
+    }
+  ],
   "changelog": [
     {
       "version": "1.0.0",

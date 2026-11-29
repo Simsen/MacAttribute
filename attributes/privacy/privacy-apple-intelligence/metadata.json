@@ -17,6 +17,12 @@
       "url": "https://allthingscloud.blog/macos-impact-analysis-intune/"
     }
   ],
+  "actions": [
+    {
+      "when": "Not restricted",
+      "then": "Decide your AI policy, then turn off features such as Writing Tools or the ChatGPT extension with settings catalog Restrictions."
+    }
+  ],
   "changelog": [
     {
       "version": "1.0.0",

@@ -10,5 +10,11 @@
   "exampleOutput": "Enabled",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "stable"
+  "status": "stable",
+  "actions": [
+    {
+      "when": "Disabled",
+      "then": "Can't be fixed remotely: it needs Recovery (csrutil enable). Treat the Mac as untrusted, investigate, and consider a wipe and re-enrollment."
+    }
+  ]
 }

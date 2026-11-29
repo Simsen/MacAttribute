@@ -17,6 +17,12 @@
       "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/UserAccessLevel"
     }
   ],
+  "actions": [
+    {
+      "when": "Admin",
+      "then": "The daily user has admin rights. Start with these Macs when you roll out standard-user accounts."
+    }
+  ],
   "changelog": [
     {
       "version": "1.0.0",

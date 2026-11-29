@@ -17,6 +17,16 @@
       "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Fetch%20Microsoft%20Edge%20Version"
     }
   ],
+  "actions": [
+    {
+      "when": "Not installed",
+      "then": "Assign Microsoft Edge as a required app."
+    },
+    {
+      "when": "Older version",
+      "then": "Check Microsoft AutoUpdate (MAU) or Edge update settings."
+    }
+  ],
   "changelog": [
     {
       "version": "1.0.0",

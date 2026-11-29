@@ -10,5 +10,11 @@
   "exampleOutput": "simon, itadmin",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "preview"
+  "status": "preview",
+  "actions": [
+    {
+      "when": "None",
+      "then": "No user can unlock FileVault or install updates. Make sure the bootstrap token is escrowed, then have the user sign in once."
+    }
+  ]
 }

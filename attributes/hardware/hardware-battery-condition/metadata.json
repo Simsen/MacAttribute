@@ -17,6 +17,12 @@
       "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Battery%20Condition"
     }
   ],
+  "actions": [
+    {
+      "when": "Service Recommended",
+      "then": "Plan battery service with the user before the Mac fails in the field."
+    }
+  ],
   "changelog": [
     {
       "version": "1.0.0",

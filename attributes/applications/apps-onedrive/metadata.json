@@ -17,6 +17,12 @@
       "url": "https://github.com/microsoft/shell-intune-samples/tree/master/macOS/Custom%20Attributes/Fetch%20OneDrive%20Version"
     }
   ],
+  "actions": [
+    {
+      "when": "Not installed",
+      "then": "Assign OneDrive, then use Known Folder Move settings if you plan to block iCloud Desktop & Documents."
+    }
+  ],
   "changelog": [
     {
       "version": "1.0.0",

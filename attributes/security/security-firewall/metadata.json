@@ -10,5 +10,15 @@
   "exampleOutput": "On",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "stable"
+  "status": "stable",
+  "actions": [
+    {
+      "when": "Off",
+      "then": "Assign a macOS firewall policy (Endpoint security → Firewall)."
+    },
+    {
+      "when": "On / Block all",
+      "then": "Compliant. Block all can break apps that need incoming connections, so check with the users."
+    }
+  ]
 }

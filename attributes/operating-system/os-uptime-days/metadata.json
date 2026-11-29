@@ -10,5 +10,11 @@
   "exampleOutput": "3",
   "minimumOS": "14.0",
   "author": "Simsen",
-  "status": "stable"
+  "status": "stable",
+  "actions": [
+    {
+      "when": "Over 14",
+      "then": "Updates are probably waiting for a restart. Nudge users or set a deferral deadline in your update policy."
+    }
+  ]
 }
