@@ -51,6 +51,6 @@ If an attribute was inspired by a blog post or someone else's script, list it un
 
 New attributes should start with `"status": "preview"` until someone has tested them under Intune.
 
-## Packs
+## Bundles
 
-A pack is `packs/<id>.json` with a list of attribute ids. It follows [`schema/pack.schema.json`](schema/pack.schema.json).
+An attribute bundle is `packs/<id>.json` with a list of attribute ids. It follows [`schema/pack.schema.json`](schema/pack.schema.json).

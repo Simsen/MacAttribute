@@ -93,11 +93,11 @@ The library works without the app: browse `attributes/`, copy a `script.zsh` and
 | Graphical builder + templates | 6 templates with automatic shell quoting |
 | Jamf attribute import | Paste an EA XML export or script. Strips `<result>`, maps the type, flags Jamf-only code |
 | Local testing | Copy → `pbpaste \| sudo /bin/zsh` → paste output → validated against the data type |
-| Deploy, bulk deploy, packs | Create or update scripts, assign to Entra groups (include/exclude/all devices), explicit review confirmation |
+| Deploy, bulk deploy, bundles | Create or update scripts, assign to Entra groups (include/exclude/all devices), explicit review confirmation |
 | Device results | Per-attribute run states: value, failure message, last run, filter, CSV |
 | Fleet Explorer | Join results of many attributes per Mac. Built-in and saved views, sort, filter, CSV |
 | Version management | Library marker → update available, diff, Update / Update all |
-| Export | Scripts + metadata, bundles, packs, tenant export (JSON), CSV |
+| Export | Scripts + metadata, attribute bundles, tenant export (JSON), CSV |
 
 ## Tests
 

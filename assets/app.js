@@ -96,7 +96,7 @@ function startDemo() { try { sessionStorage.setItem("macattribute.demo", "1"); }
 
 /* ================= nav + auth ================= */
 const NAV = [["library", "book", "Library", () => ATTRS.length + " attributes"], ["builder", "wrench", "Builder", () => "Templates & Jamf import"],
-  ["packs", "pack", "Attribute Packs", () => PACKS.length + " curated sets"],
+  ["packs", "pack", "Attribute Bundles", () => PACKS.length + " curated sets"],
   ["deploy", "cloud", "Deployments", () => !S.tenant ? "Sign in to Intune" : S.deployed ? S.deployed.length + " in your tenant" : S.loadErr ? "Could not load" : "Loading…"],
   ["fleet", "chart", "Fleet Explorer", () => S.tenant ? "Results across your Macs" : "Sign in to Intune"]];
 function renderNav() {
@@ -216,7 +216,7 @@ function actionsBox(a, compact) {
 function openGuide() {
   openModal(`${dh("Using attribute results in policies and apps", "Custom attributes measure. You decide what to change, and where.")}<div class="db guide">
     <ol class="gsteps">
-      <li><strong class="gt">Measure first</strong><span>Deploy the attribute to all Macs, or the <b>Privacy Review</b> pack, a week or two before you restrict anything. Results come in as each Mac runs the script and checks in.</span></li>
+      <li><strong class="gt">Measure first</strong><span>Deploy the attribute to all Macs, or the <b>Privacy Review</b> bundle, a week or two before you restrict anything. Results come in as each Mac runs the script and checks in.</span></li>
       <li><strong class="gt">Find the Macs that need action</strong><span>In <b>Fleet Explorer</b>, filter on a value (for example <code>Off</code> or <code>Not escrowed</code>) and sort the columns. Each attribute's <b>What to do with the result</b> table says what each value means.</span></li>
       <li><strong class="gt">Talk to the users</strong><span>Before you block something people use, such as iCloud Desktop &amp; Documents or AirDrop, export the list (<b>Export CSV</b>), tell the affected users, and give them an alternative such as OneDrive.</span></li>
       <li><strong class="gt">Act with a policy, app or script</strong><span>Assign the fix (FileVault policy, Defender, Company Portal, a Restrictions profile) to a group that contains those Macs. See the limits below.</span></li>
@@ -346,7 +346,7 @@ function renderPacks() {
       if (!signed || !d) return `<span class="pkchip">${esc(a?.name)}</span>`;
       return hasUpdate(d) ? `<span class="pkchip upd" title="Tenant runs v${esc(d.libVer)}, library has v${a.ver}">↑ ${esc(a.name)} <small>v${esc(d.libVer)} → v${a.ver}</small></span>`
         : `<span class="pkchip dep" title="Deployed as ${esc(d.displayName)}">✓ ${esc(a.name)}</span>`; }).join("");
-    const primary = !signed || !dn ? `<button class="btn primary" data-act="packdeploy" data-p="${p.id}">Deploy pack…</button>`
+    const primary = !signed || !dn ? `<button class="btn primary" data-act="packdeploy" data-p="${p.id}">Deploy bundle…</button>`
       : missing ? `<button class="btn primary" data-act="packdeploy" data-p="${p.id}" data-only="missing">Deploy ${missing} missing…</button>`
       : upd ? `<button class="btn primary" data-act="packdeploy" data-p="${p.id}" data-only="updates">Update ${upd}…</button>`
       : `<button class="btn" data-act="packdeploy" data-p="${p.id}">Redeploy…</button>`;
@@ -382,7 +382,7 @@ function renderDeploy() {
   if (S.loading && !S.deployed) { box.innerHTML = loadingHtml("Loading custom attributes from Intune…"); return; }
   if (S.loadErr) { box.innerHTML = `<div class="errbox"><b>Could not load custom attributes.</b> ${esc(errText(S.loadErr))}</div><button class="btn" data-act="reload">Try again</button>`; return; }
   const D = S.deployed || [];
-  if (!D.length) { box.innerHTML = `<div class="empty"><div class="big">No custom attributes in this tenant yet</div><p>Deploy one from the Library, a pack, or the Builder.</p><button class="btn primary" data-act="gotolib">Open the Library</button></div>`; return; }
+  if (!D.length) { box.innerHTML = `<div class="empty"><div class="big">No custom attributes in this tenant yet</div><p>Deploy one from the Library, a bundle, or the Builder.</p><button class="btn primary" data-act="gotolib">Open the Library</button></div>`; return; }
   /* load run states for all rows in the background (small batches) */
   D.forEach(d => { if (!S.run.has(d.tid)) runStates(d.tid).then(() => { if (S.view === "deploy") updateBars(); }, () => { if (S.view === "deploy") updateBars(); }); });
   if (!S.dsel || !depByTid(S.dsel)) S.dsel = D[0].tid;
