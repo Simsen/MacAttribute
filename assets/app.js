@@ -107,6 +107,7 @@ function go(v) {
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
   history.replaceState(null, "", "#" + v);
   rerenderTenantViews();
+  if (v === "library") fitList();
 }
 function renderAuth() {
   const a = S.tenant && S.tenant.account, demo = S.tenant && S.tenant.kind === "demo", o = S.org;
@@ -172,6 +173,7 @@ function renderLib() {
     <input type="checkbox" data-pick="${a.id}" ${S.picked.has(a.id) ? "checked" : ""} aria-label="Select ${esc(a.name)}">
     <div class="body"><div class="t">${esc(a.name)}<span class="grow"></span>${depPill(a.id)}<span class="pill type">${a.type}</span></div>
     <div class="d">${esc(a.desc)}</div></div></div>`).join("") || `<div class="hint">No attributes match.</div>`;
+  fitList();
   if (n && !S.peek) { renderSelection(rows); return; }
   const a = byId(S.sel);
   if (!rows.length || !a) { $("detail").innerHTML = `<div class="hint">Nothing selected.</div>`; return; }
@@ -190,6 +192,19 @@ function renderLib() {
     ${a.refs.length ? `<p class="refs">Inspired by ${a.refs.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>`).join(", ")}</p>` : ""}
     <section style="margin-top:18px"><h2>Version history</h2><ul class="versions">${a.changelog.map(c => `<li><b>v${esc(c.version)}</b> <span>${esc(c.date)}</span><br>${esc(c.changes)}</li>`).join("")}</ul></section>`;
 }
+
+/* Show 15 attributes, then scroll: size the list to end at the 15th item (items differ in height) */
+const LIST_ROWS = 15;
+function fitList() {
+  const list = $("list"), items = list.querySelectorAll(".item");
+  if (!list.offsetParent) return; // hidden view: measured again when Library opens
+  if (getComputedStyle(list).overflowY === "visible" || items.length <= LIST_ROWS) { list.style.maxHeight = ""; list.classList.remove("more"); return; }
+  const last = items[LIST_ROWS - 1];
+  const top = list.getBoundingClientRect().top - list.scrollTop;
+  list.style.maxHeight = Math.ceil(last.getBoundingClientRect().bottom - top + 24) + "px";
+  list.classList.add("more");
+}
+window.addEventListener("resize", () => { if (S.view === "library") fitList(); });
 
 /* "What to do with the result": per-attribute guidance from metadata.actions */
 function actionsBox(a, compact) {

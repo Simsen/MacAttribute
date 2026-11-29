@@ -18,7 +18,7 @@ sed -e "s#<script src=\"config.js\([^\"]*\)\"></script>#$H<script src=\"config.j
 sleep 0.5
 total_fail=0
 for page in "index-demo.html?demo" "index-graph.html"; do
-  out=$("$CHROME" --headless=new --disable-gpu --virtual-time-budget=20000 --dump-dom "http://127.0.0.1:$port/$page" 2>/dev/null \
+  out=$("$CHROME" --headless=new --disable-gpu --window-size=1280,900 --virtual-time-budget=20000 --dump-dom "http://127.0.0.1:$port/$page" 2>/dev/null \
     | /usr/bin/python3 -c 'import sys,re,html;m=re.search(r"<pre id=\"__out\">(.*?)</pre>",sys.stdin.read(),re.S);print(html.unescape(m.group(1)) if m else "FAIL no output (page did not finish)")')
   print -r -- "$out"
   fail=$(print -r -- "$out" | grep -c '^FAIL'); errs=$(print -r -- "$out" | sed -n '/^ERRORS:/,$p' | tail -n +2 | grep -c .)
