@@ -510,7 +510,7 @@ function renderFleet() {
   ${missing.length ? `<p class="hint" style="margin:-4px 0 12px">Not deployed in this tenant, so not shown: ${missing.map(k => esc(SHORT[k] || byId(k)?.name || k)).join(", ")}. <button class="linkbtn" data-act="deploymissing" data-ids="${missing.filter(byId).join(",")}">Deploy them…</button></p>` : ""}
   <div id="colpicker"></div>
   <div class="tablewrap"><table><thead id="fhead"></thead><tbody id="fbody"></tbody></table></div>
-  <div class="legend"><span class="st good">Compliant</span><span class="st warn">Needs attention</span><span class="st bad">Non-compliant</span><span class="st none">No result</span><span>Values are what each Mac reported at its last run. Intune reruns custom attributes about every 8 hours.</span></div>`;
+  <div class="legend"><span class="st good">Compliant</span><span class="st warn">Needs attention</span><span class="st bad">Non-compliant</span><span class="st none">No result</span><span>Values are what each Mac reported at its last run. Values refresh each time Intune reruns the attribute.</span></div>`;
   renderColPicker(); renderFleetTable();
 }
 function renderColPicker() {
@@ -574,7 +574,7 @@ function openDeploy(attrs) {
       <input type="text" class="dname" data-i="${i}" aria-label="Name in Intune for ${esc(a.name)}" value="${esc(d ? d.displayName : intuneName(a))}"></div>`; }).join("")}</div>
     <div class="flabel" style="margin-bottom:6px">Assignments <span class="hint" style="font-weight:400">· optional, leave empty to upload the script without assigning it</span></div><div id="gp"></div>
     ${preview ? `<p class="hint" style="margin:0 0 12px">⚠ ${preview} preview attribute${preview > 1 ? "s have" : " has"} not been validated under Intune yet. Start with a pilot group.</p>` : ""}
-    <label class="confirm"><input type="checkbox" id="dconfirm"><span>I have reviewed ${attrs.length > 1 ? `all ${attrs.length} scripts` : "the script"}.${anyRoot ? ` Intune runs ${attrs.length > 1 ? "them" : "it"} <b>as root</b> on every targeted Mac.` : ""} Macs run custom attributes about every 8 hours, and results appear after the next check-in.</span></label>
+    <label class="confirm"><input type="checkbox" id="dconfirm"><span>I have reviewed ${attrs.length > 1 ? `all ${attrs.length} scripts` : "the script"}.${anyRoot ? ` Intune runs ${attrs.length > 1 ? "them" : "it"} <b>as root</b> on every targeted Mac.` : ""} Results appear after the Macs have run ${attrs.length > 1 ? "them" : "it"} and checked in.</span></label>
   </div>
   <div class="df" id="dfoot"><button class="btn" data-act="reviewpending">Review scripts</button><span class="grow"></span><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="dgo" data-act="dodeploy" disabled>Deploy${attrs.length > 1 ? " " + attrs.length + " attributes" : ""}</button></div>`);
   gpSearch();
