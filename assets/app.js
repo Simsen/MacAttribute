@@ -164,7 +164,7 @@ function depPill(id) {
   return hasUpdate(d) ? `<span class="pill warn">Tenant v${esc(d.libVer)}</span>` : `<span class="pill good">Deployed</span>`;
 }
 function renderLib() {
-  $("cats").innerHTML = CATS.map(c => `<button class="chip${c === S.cat ? " on" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  $("cats").innerHTML = CATS.map(c => `<button class="chip${c === S.cat ? " on" : ""}" data-cat="${esc(c)}" aria-pressed="${c === S.cat}">${esc(c)}<span class="n">${c === "All" ? ATTRS.length : ATTRS.filter(a => a.cat === c).length}</span></button>`).join("");
   const rows = libRows();
   if (rows.length && !rows.some(a => a.id === S.sel)) S.sel = rows[0].id;
   const n = S.picked.size;

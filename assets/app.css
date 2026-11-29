@@ -335,3 +335,11 @@
 @media (max-width:820px){.packrow{flex-direction:column}.pk-act{min-width:0}}
 .refs{font-size:12px;color:var(--muted-fg);margin:12px 0 0}
 .refs a{color:var(--primary-strong)}
+/* library category filters: a 5-column grid that lines up with the nav cards above */
+#cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+#cats .chip{font-size:14px;font-weight:500;padding:8px 12px;border-radius:.6rem;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;text-align:left}
+#cats .chip .n{font-size:12px;font-weight:600;min-width:22px;text-align:center;padding:1px 6px;border-radius:99px;background:var(--muted);color:var(--muted-fg)}
+#cats .chip.on{color:var(--primary-fg);background:var(--primary);border-color:var(--primary)}
+#cats .chip.on .n{background:color-mix(in srgb,var(--primary-fg) 22%,transparent);color:var(--primary-fg)}
+@media (max-width:900px){#cats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px){#cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
