@@ -67,6 +67,20 @@
     }
   }
 
+  /* Write access is consented incrementally. Browsers only allow a popup straight from a click,
+   * so the deploy dialog checks silently when it opens (prepareWrite) and, if consent is still
+   * needed, the Deploy click opens the popup before any other await (consentWrite). */
+  let writeOk = false;
+  async function prepareWrite() {
+    if (writeOk) return true;
+    try { await msal.acquireTokenSilent({ scopes: WRITE_SCOPES, account }); writeOk = true; } catch (e) { writeOk = false; }
+    return writeOk;
+  }
+  function consentWrite() {
+    if (writeOk) return Promise.resolve();
+    return msal.acquireTokenPopup({ scopes: WRITE_SCOPES, account }).then(() => { writeOk = true; });
+  }
+
   class GraphError extends Error {
     constructor(status, code, message, url) { super(message); this.status = status; this.code = code; this.url = url; }
   }
@@ -164,6 +178,7 @@
 
   const provider = {
     kind: "graph",
+    prepareWrite, consentWrite, needsWriteConsent: () => !writeOk,
     get account() {
       return account && { name: account.name || account.username, username: account.username, tenant: account.tenantId,
         label: (account.username || "").split("@")[1] || account.tenantId };

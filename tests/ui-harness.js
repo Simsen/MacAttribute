@@ -143,13 +143,17 @@ async function graphMode() {
   ok(calls.some(c => c.url.includes("/v1.0/groups") && c.headers.ConsistencyLevel === "eventual"), "group search sends ConsistencyLevel");
   type($("gpq"), "pilot"); await wait(() => qa("[data-gpadd]").length === 1, "search pilot");
   ok(calls.some(c => c.url.includes('$search="displayName:pilot"')), "group $search query");
-  click(qs("[data-gpadd]")); click($("dconfirm")); click($("dgo"));
+  ok(qs(".dname").value === "MacAttribute – System Integrity Protection", "name field prefilled");
+  qs(".dname").value = "SIP status";
+  click(qs("[data-gpadd]")); click($("dconfirm"));
+  window.__inClick = true; click($("dgo")); window.__inClick = false;
   await wait(() => qa("#dbody .prog li.ok").length === 1, "deploy done");
+  ok(S.popups.length === 1 && S.popups[0].fromClick && S.popups[0].scopes.includes("ReadWrite"), "consent popup opened synchronously from the Deploy click");
   const post = calls.find(c => c.method === "POST" && c.url === BASE);
   ok(post && post.body["@odata.type"] === "#microsoft.graph.deviceCustomAttributeShellScript", "POST odata.type");
   ok(post.body.customAttributeType === "string" && post.body.runAsAccount === "system" && post.body.fileName === "security-sip.sh", "POST type/runAs/fileName");
   ok(S.unb64(post.body.scriptContent).includes("# MacAttribute: security-sip@1.0.0") && S.unb64(post.body.scriptContent).startsWith("#!/bin/zsh\n"), "script base64 + marker after shebang");
-  ok(post.body.description.includes("MacAttribute: security-sip@1.0.0") && post.body.displayName === "MacAttribute – System Integrity Protection", "description marker + name");
+  ok(post.body.description.includes("MacAttribute: security-sip@1.0.0") && post.body.displayName === "SIP status", "description marker + edited name");
   ok(S.tokens.some(t => t.includes("DeviceManagementScripts.ReadWrite.All")), "write scope requested for deploy");
   const asg = calls.find(c => c.url.endsWith("/assign"));
   ok(asg && asg.body.deviceManagementScriptAssignments.length === 1 && asg.body.deviceManagementScriptAssignments[0].target.groupId === "g-pilot"

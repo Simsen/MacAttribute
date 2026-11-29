@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   window.MACATTRIBUTE_CONFIG = { clientId: "11111111-2222-3333-4444-555555555555", tenantId: "organizations" };
-  const STUB = window.__STUB = { calls: [], tokens: [], throttled: false };
+  const STUB = window.__STUB = { calls: [], tokens: [], popups: [], throttled: false, writeConsented: false };
   const ACCOUNT = { username: "admin@contoso.com", name: "Test Admin", tenantId: "tenant-1" };
   window.msal = {
     InteractionRequiredAuthError: class extends Error {},
@@ -15,8 +15,13 @@
       getActiveAccount() { return ACCOUNT; }
       getAllAccounts() { return [ACCOUNT]; }
       setActiveAccount() {}
-      async acquireTokenSilent(r) { STUB.tokens.push(r.scopes.join(" ")); return { accessToken: "tok" }; }
-      async acquireTokenPopup(r) { return this.acquireTokenSilent(r); }
+      /* write scope behaves like a real tenant on first use: silent fails until the popup consents */
+      async acquireTokenSilent(r) {
+        const sc = r.scopes.join(" ");
+        if (sc.includes("ReadWrite") && !STUB.writeConsented) throw new window.msal.InteractionRequiredAuthError("consent_required");
+        STUB.tokens.push(sc); return { accessToken: "tok" };
+      }
+      acquireTokenPopup(r) { STUB.popups.push({ scopes: r.scopes.join(" "), fromClick: !!window.__inClick }); STUB.writeConsented = true; return this.acquireTokenSilent(r); }
       async loginRedirect() {}
       async logoutRedirect() {}
     },

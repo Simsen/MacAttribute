@@ -287,3 +287,8 @@
 .steplist{margin:0 0 14px;padding-left:20px;font-size:13px;line-height:1.65}
 .steplist code{font-family:var(--mono);font-size:12px;background:var(--muted);border-radius:.3rem;padding:1px 5px}
 .linkish{color:var(--primary-strong)}
+.alist .arow{display:flex;flex-direction:column;gap:6px}
+.alist .atop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.alist .dname{width:100%}
+.alist .arow{align-items:stretch}
+.alist .atop{padding:0;border:0}

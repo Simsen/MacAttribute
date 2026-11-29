@@ -45,11 +45,18 @@ function errText(e) {
   if (!e) return "Unknown error";
   if (e.status === 403) return `Access denied (403). Your account needs an Intune role that can read/write device scripts, and the app needs admin consent for the Graph permissions. Graph said: ${e.message}`;
   if (e.status === 401) return "Your sign-in expired. Sign in again.";
-  if (e.errorCode === "user_cancelled" || /user_cancelled|popup_window_error/.test(e.errorCode || "")) return "Consent was cancelled or the popup was blocked. Allow popups for this site and try again.";
+  if (/popup_window_error|empty_window_error/.test(e.errorCode || "")) return "Your browser blocked the Microsoft consent popup. Allow popups for this site, then click Deploy again.";
+  if (/user_cancelled/.test(e.errorCode || "")) return "The Microsoft consent window was closed before write access was granted. Click Deploy again to retry.";
+  if (/interaction_in_progress/.test(e.errorCode || "")) return "Another Microsoft sign-in window is still open. Finish or close it, then try again.";
   return (e.status ? `Graph ${e.status}${e.code ? " " + e.code : ""}: ` : "") + (e.message || String(e));
 }
 
 /* ================= tenant ================= */
+/* Call synchronously inside a click handler, before any await: browsers only allow the
+ * Microsoft consent popup when it opens directly from the click. */
+function writeAccess() {
+  return S.tenant && S.tenant.needsWriteConsent && S.tenant.needsWriteConsent() ? S.tenant.consentWrite() : Promise.resolve();
+}
 async function connect(provider) {
   S.tenant = provider; S.deployed = null; S.run.clear(); S.dsel = null;
   renderAuth(); renderNav(); renderLib(); renderPacks();
@@ -330,6 +337,8 @@ function renderDeploy() {
 function updateBars() {
   document.querySelectorAll("[data-bar]").forEach(td => td.innerHTML = rbar(S.run.get(td.dataset.bar)));
   const all = (S.deployed || []).map(d => S.run.get(d.tid)).filter(c => c && c.states).flatMap(c => c.states);
+  const settled = (S.deployed || []).every(d => { const c = S.run.get(d.tid); return c && !c.promise; });
+  if ($("okpct") && !all.length && settled) { $("okpct").textContent = "—"; $("failn").textContent = "No device has reported yet"; }
   if ($("okpct") && all.length) { const ok = all.filter(s => s.state === "success").length; $("okpct").textContent = Math.round(ok / all.length * 100) + "%"; $("failn").textContent = all.filter(s => s.state === "failed").length + " failed device runs"; }
   if (S.dtab === "results" && $("rbody")) renderResults();
 }
@@ -545,6 +554,7 @@ const dh = (t, s) => `<div class="dh"><div class="grow"><h3>${t}</h3>${s ? `<div
 
 /* ---- deploy (single, bulk, pack, builder) ---- */
 let PENDING = [], DEPLOYING = false;
+const DEFAULT_PREFIX = "MacAttribute – ";
 function openDeploy(attrs) {
   if (!S.tenant) { toast("Sign in to Intune first"); signIn(); return; }
   if (!S.deployed) { toast("Still loading your tenant. Try again in a moment."); return; }
@@ -555,28 +565,43 @@ function openDeploy(attrs) {
   const anyRoot = attrs.some(a => a.ctx !== "user"), preview = attrs.filter(a => a.status === "preview").length;
   openModal(`${dh(attrs.length > 1 ? `Deploy ${attrs.length} attributes` : "Deploy attribute", S.tenant.kind === "demo" ? "Demo tenant: nothing is sent to Intune" : "Creates or updates custom attribute scripts in Intune and assigns them")}
   <div class="db" id="dbody">
-    <div class="alist">${attrs.map(a => { const d = !a.custom && depByLib(a.id); return `<div><b class="grow">${esc(a.name)}</b><span class="pill type">${a.type}</span><span class="pill">${a.ctx === "user" ? "user" : "root"}</span><span class="pill">v${a.ver}</span>
-      ${a.status === "preview" ? `<span class="pill warn">preview</span>` : ""}${d ? `<span class="pill ${hasUpdate(d) ? "warn" : "blue"}">${hasUpdate(d) ? `updates v${esc(d.libVer)}` : "replaces existing"}</span>` : `<span class="pill good">new</span>`}</div>`; }).join("")}</div>
-    <div class="field"><label for="dprefix">Name prefix in Intune</label><input type="text" id="dprefix" value="MacAttribute – "></div>
+    <div class="flabel" style="margin-bottom:6px">${attrs.length > 1 ? "Names in Intune" : "Name in Intune"}</div>
+    <div class="alist">${attrs.map((a, i) => { const d = !a.custom && depByLib(a.id); return `<div class="arow"><div class="atop"><b class="grow">${esc(a.name)}</b><span class="pill type">${a.type}</span><span class="pill">${a.ctx === "user" ? "user" : "root"}</span><span class="pill">v${a.ver}</span>
+      ${a.status === "preview" ? `<span class="pill warn">preview</span>` : ""}${d ? `<span class="pill ${hasUpdate(d) ? "warn" : "blue"}">${hasUpdate(d) ? `updates v${esc(d.libVer)}` : "replaces existing"}</span>` : `<span class="pill good">new</span>`}</div>
+      <input type="text" class="dname" data-i="${i}" aria-label="Name in Intune for ${esc(a.name)}" value="${esc(d ? d.displayName : DEFAULT_PREFIX + a.name)}"></div>`; }).join("")}</div>
     <div class="flabel" style="margin-bottom:6px">Assignments</div><div id="gp"></div>
     ${preview ? `<p class="hint" style="margin:0 0 12px">⚠ ${preview} preview attribute${preview > 1 ? "s have" : " has"} not been validated under Intune yet. Start with a pilot group.</p>` : ""}
     <label class="confirm"><input type="checkbox" id="dconfirm"><span>I have reviewed ${attrs.length > 1 ? `all ${attrs.length} scripts` : "the script"}.${anyRoot ? ` Intune runs ${attrs.length > 1 ? "them" : "it"} <b>as root</b> on every targeted Mac.` : ""} Macs run custom attributes about every 8 hours, and results appear after the next check-in.</span></label>
   </div>
   <div class="df" id="dfoot"><button class="btn" data-act="reviewpending">Review scripts</button><span class="grow"></span><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="dgo" data-act="dodeploy" disabled>Deploy${attrs.length > 1 ? " " + attrs.length + " attributes" : ""}</button></div>`);
   gpSearch();
+  if (S.tenant.prepareWrite) S.tenant.prepareWrite();
 }
 async function doDeploy() {
   const asg = gpAssignment();
   if (!asg.allDevices && !asg.include.length) { toast("Include at least one group or All devices"); return; }
-  const prefix = $("dprefix").value;
+  const names = [...document.querySelectorAll(".dname")].map(i => i.value.trim());
+  if (names.some(n => !n)) { toast("Every attribute needs a name in Intune"); return; }
+  /* open the consent popup synchronously from this click, before anything is awaited */
+  const consent = S.tenant.needsWriteConsent && S.tenant.needsWriteConsent() ? writeAccess() : null;
   DEPLOYING = true;
-  $("dbody").innerHTML = `<ul class="prog">${PENDING.map((a, i) => `<li id="p${i}"><span class="s"><span class="spin"></span></span><div><b>${esc(prefix + a.name)}</b><div class="msg">Waiting…</div></div></li>`).join("")}</ul>`;
+  $("dbody").innerHTML = `<ul class="prog">${PENDING.map((a, i) => `<li id="p${i}"><span class="s"><span class="spin"></span></span><div><b>${esc(names[i])}</b><div class="msg">Waiting…</div></div></li>`).join("")}</ul>`;
   $("dfoot").innerHTML = `<span class="hint grow">${S.tenant.kind === "graph" ? "You may be asked to consent to write access the first time." : ""}</span><button class="btn primary" disabled>Deploying…</button>`;
   let ok = 0, firstTid = null;
+  if (consent) {
+    $("dfoot").querySelector(".hint").textContent = "Approve write access in the Microsoft window…";
+    try { await consent; }
+    catch (e) {
+      DEPLOYING = false;
+      PENDING.forEach((_, i) => { const li = $("p" + i); li.className = "no"; li.querySelector(".s").textContent = "✗"; li.querySelector(".msg").textContent = i ? "Not started" : errText(e); });
+      $("dfoot").innerHTML = `<span class="hint grow">Nothing was changed in Intune.</span><button class="btn" data-act="close">Close</button>`;
+      return;
+    }
+  }
   for (let i = 0; i < PENDING.length; i++) {
     const a = PENDING[i], li = $("p" + i), msg = t => li.querySelector(".msg").textContent = t;
     try {
-      const p = payload(a, prefix), ex = a.custom ? (S.deployed || []).find(d => d.displayName === p.displayName) : depByLib(a.id);
+      const p = Object.assign(payload(a, ""), { displayName: names[i] }), ex = a.custom ? (S.deployed || []).find(d => d.displayName === p.displayName) : depByLib(a.id);
       let tid;
       if (ex) { msg("Updating script…"); await S.tenant.update(ex.tid, p); tid = ex.tid; }
       else { msg("Creating custom attribute…"); tid = await S.tenant.create(p); }
@@ -711,17 +736,18 @@ document.addEventListener("click", e => {
     case "saveassign": { const d = depByTid(S.dsel), asg = gpAssignment();
       if (!asg.allDevices && !asg.include.length && !confirm("No groups are included, so the attribute won't run on any Mac. Save anyway?")) break;
       act.disabled = true; act.innerHTML = `<span class="spin"></span> Saving…`;
-      S.tenant.assign(d.tid, asg).then(() => { toast("Assignments saved"); S.run.delete(d.tid); return loadDeployed(); }, err => { toast(errText(err)); act.disabled = false; act.textContent = "Save assignments"; });
+      writeAccess().then(() => S.tenant.assign(d.tid, asg)).then(() => { toast("Assignments saved"); S.run.delete(d.tid); return loadDeployed(); }, err => { toast(errText(err)); act.disabled = false; act.textContent = "Save assignments"; });
       break; }
     case "upd1": case "updall": { const list = act.dataset.act === "upd1" ? [depByTid(S.dsel)] : S.deployed.filter(hasUpdate);
-      act.disabled = true; act.innerHTML = `<span class="spin"></span> Updating…`;
-      (async () => { let ok = 0; for (const d of list) { const x = byId(d.libId); const prefix = d.displayName.endsWith(x.name) ? d.displayName.slice(0, -x.name.length) : "";
+      const w = writeAccess(); act.disabled = true; act.innerHTML = `<span class="spin"></span> Updating…`;
+      (async () => { try { await w; } catch (e) { toast(errText(e)); act.disabled = false; act.textContent = "Try again"; return; }
+        let ok = 0; for (const d of list) { const x = byId(d.libId); const prefix = d.displayName.endsWith(x.name) ? d.displayName.slice(0, -x.name.length) : "";
           try { await S.tenant.update(d.tid, { ...payload(x, prefix), displayName: d.displayName }); ok++; } catch (e) { toast(d.displayName + ": " + errText(e)); } }
         if (ok) toast(`Updated ${ok} attribute${ok > 1 ? "s" : ""}. New results arrive after the next check-in.`); S.dtab = "results"; await loadDeployed(); })();
       break; }
     case "remove": { const d = depByTid(S.dsel);
       if (!confirm(`Remove “${d.displayName}” from Intune? Its collected results are deleted too.`)) break;
-      S.tenant.remove(d.tid).then(() => { toast("Removed from Intune"); S.dsel = null; return loadDeployed(); }, err => toast(errText(err))); break; }
+      writeAccess().then(() => S.tenant.remove(d.tid)).then(() => { toast("Removed from Intune"); S.dsel = null; return loadDeployed(); }, err => toast(errText(err))); break; }
     case "editview": F.editing = !F.editing; F.draft = fleetCols(); renderFleet(); break;
     case "saveview": { const name = $("vname").value.trim();
       if (!name) { toast("Give the view a name"); break; } if (BUILTIN_VIEWS[name] || name === ALL_VIEW) { toast("That name is used by a built-in view"); break; }
