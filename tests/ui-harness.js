@@ -44,7 +44,9 @@ async function demoMode() {
   click(qs('[data-act="selopen"][data-id="dev-rosetta"]')); ok(qs("#detail pre") && txt("detail").includes("#!/bin/zsh"), "selection panel expands a script");
   click(qs('[data-pick="hardware-arch"]')); ok(txt("detail").includes("3 attributes selected"), "third pick");
   click(qs('[data-act="unpick"][data-id="hardware-arch"]')); ok(txt("detail").includes("2 attributes selected") && !qs('[data-pick="hardware-arch"]').checked, "remove from selection");
-  click(qs('.item[data-id="security-sip"] .t')); ok(txt("detail").includes("Back to selection (2)"), "peek at another attribute while selecting");
+  click(qs('.item[data-id="security-sip"] .t')); ok(txt("detail").includes("Back to selection") && txt("detail").includes("2 attributes selected"), "peek at another attribute while selecting");
+  click(qs('#detail [data-act="pickone"]')); ok(txt("detail").includes("3 attributes selected") && qs('[data-pick="security-sip"]').checked, "add peeked attribute to selection");
+  click(qs('#detail [data-act="unpick"]')); ok(txt("detail").includes("2 attributes selected"), "remove peeked attribute again");
   click(qs('[data-act="selback"]')); ok(txt("detail").includes("2 attributes selected"), "back to selection");
   click(qs('[data-act="bulkdl"]')); ok(__dl.includes("macattribute-bundle.json"), "bundle export");
   click(qs('[data-act="bulkdeploy"]'));

@@ -159,7 +159,9 @@ function renderLib() {
   const a = byId(S.sel);
   if (!rows.length || !a) { $("detail").innerHTML = `<div class="hint">Nothing selected.</div>`; return; }
   const d = depByLib(a.id);
-  $("detail").innerHTML = (n ? `<button class="linkbtn back" data-act="selback">← Back to selection (${n})</button>` : "") + `
+  $("detail").innerHTML = (n ? `<div class="selbanner"><div><b>${n} attribute${n > 1 ? "s" : ""} selected</b><span>${S.picked.has(a.id) ? "This one is in the selection" : "This one is not in the selection"}</span></div><span class="grow"></span>
+      ${S.picked.has(a.id) ? `<button class="btn sm" data-act="unpick" data-id="${a.id}">Remove</button>` : `<button class="btn sm" data-act="pickone" data-id="${a.id}">+ Add to selection</button>`}
+      <button class="btn sm" data-act="selback">← Back to selection</button><button class="btn sm primary" data-act="bulkdeploy">Deploy ${n}…</button></div>` : "") + `
     <h3>${esc(a.name)}</h3>
     <div class="meta"><span class="pill blue">${esc(a.cat)}</span><span class="pill type">${a.type}</span><span class="pill">${a.ctx === "user" ? "User context" : "Runs as root"}</span><span class="pill">v${a.ver}</span>${a.status !== "stable" ? `<span class="pill warn">${esc(a.status)}</span>` : ""}${depPill(a.id)}</div>
     <p>${esc(a.desc)}</p>
@@ -679,6 +681,7 @@ document.addEventListener("click", e => {
     case "pickall": libRows().forEach(x => S.picked.add(x.id)); renderLib(); break;
     case "pickclear": S.picked.clear(); S.peek = false; renderLib(); break;
     case "selback": S.peek = false; renderLib(); break;
+    case "pickone": S.picked.add(t.dataset.id); renderLib(); break;
     case "selopen": S.selOpen = S.selOpen === t.dataset.id ? null : t.dataset.id; renderLib(); break;
     case "unpick": S.picked.delete(t.dataset.id); if (S.selOpen === t.dataset.id) S.selOpen = null; renderLib(); break;
     case "bulkdl": bundle([...S.picked].map(byId), "macattribute-bundle.json"); toast("Exported " + S.picked.size + " attributes with scripts and metadata"); break;
