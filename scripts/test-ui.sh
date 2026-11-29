@@ -12,8 +12,8 @@ port=$(/usr/bin/python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",
 srv=$!
 trap 'kill $srv 2>/dev/null; rm -rf "$tmp"' EXIT
 H='<script src="tests/ui-harness.js"></script>'
-sed "s#<script src=\"config.js\"></script>#$H<script src=\"config.js\"></script>#" index.html > "$tmp/index-demo.html"
-sed -e "s#<script src=\"config.js\"></script>#$H<script src=\"config.js\"></script>#" \
+sed "s#<script src=\"config.js\([^\"]*\)\"></script>#$H<script src=\"config.js\1\"></script>#" index.html > "$tmp/index-demo.html"
+sed -e "s#<script src=\"config.js\([^\"]*\)\"></script>#$H<script src=\"config.js\1\"></script>#" \
     -e 's#<script src="vendor/msal-browser.min.js"></script>#<script src="vendor/msal-browser.min.js"></script><script src="tests/graph-stub.js"></script>#' index.html > "$tmp/index-graph.html"
 sleep 0.5
 total_fail=0
