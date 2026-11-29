@@ -47,7 +47,7 @@ Remember that assignment filters and Entra dynamic groups can't read custom attr
 
 ### Credit and licensing
 
-If an attribute was inspired by a blog post or someone else's script, list it under `references` in `metadata.json`. Write the script yourself: don't copy code from sources whose license (for example GPL) is not compatible with this repository.
+If an attribute was inspired by a blog post or someone else's script, list it under `references` in `metadata.json`. Write the script yourself: don't copy code from sources whose license (for example GPL) is not compatible with this repository's MIT license. By contributing you agree your contribution is released under MIT.
 
 New attributes should start with `"status": "preview"` until someone has tested them under Intune.
 

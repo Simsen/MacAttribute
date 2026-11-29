@@ -115,3 +115,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Spec and roadmap: [MacAttribute-Studio.m
 
 - All library scripts pass `scripts/test-local.sh` on macOS 27.2.1 (Apple silicon). They have **not** been validated under Intune yet, and attributes marked `preview` need the most testing.
 - The Graph integration is tested against a fake Graph backend (`tests/graph-stub.js`), not yet against a live tenant. Custom attributes are a Graph **beta** API.
+
+## License
+
+[MIT](LICENSE). Scripts adapted from other projects keep their original copyright notice; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
