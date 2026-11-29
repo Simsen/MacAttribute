@@ -22,10 +22,10 @@ MacAttribute calls Microsoft Graph **from your browser with your own delegated s
 
    | Permission | Used for |
    |---|---|
-   | `DeviceManagementConfiguration.Read.All` | List custom attributes, scripts and assignments (requested at sign-in) |
+   | `DeviceManagementScripts.Read.All` | List custom attributes, scripts and assignments (requested at sign-in) |
    | `DeviceManagementManagedDevices.Read.All` | Device names on run states |
    | `Group.Read.All` | Search groups and show assignment names |
-   | `DeviceManagementConfiguration.ReadWrite.All` | Create, update, assign and delete. Requested only when you deploy (incremental consent) |
+   | `DeviceManagementScripts.ReadWrite.All` | Create, update, assign and delete. Requested only when you deploy (incremental consent) |
 
 4. Either put the Client ID in `config.js` (for a hosted copy everyone uses) or paste it in the app's **Connect to Intune** dialog (saved in that browser).
 

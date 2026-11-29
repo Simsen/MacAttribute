@@ -22,11 +22,11 @@
   const GRAPH = "https://graph.microsoft.com";
   const BASE = GRAPH + "/beta/deviceManagement/deviceCustomAttributeShellScripts";
   const READ_SCOPES = [
-    "https://graph.microsoft.com/DeviceManagementConfiguration.Read.All",
+    "https://graph.microsoft.com/DeviceManagementScripts.Read.All",
     "https://graph.microsoft.com/DeviceManagementManagedDevices.Read.All",
     "https://graph.microsoft.com/Group.Read.All",
   ];
-  const WRITE_SCOPES = ["https://graph.microsoft.com/DeviceManagementConfiguration.ReadWrite.All"];
+  const WRITE_SCOPES = ["https://graph.microsoft.com/DeviceManagementScripts.ReadWrite.All"];
   const LS_CLIENT = "macattribute.clientId", LS_TENANT = "macattribute.tenantId";
 
   const cfg = window.MACATTRIBUTE_CONFIG || {};

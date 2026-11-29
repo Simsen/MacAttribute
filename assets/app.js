@@ -87,7 +87,7 @@ function startDemo() { try { sessionStorage.setItem("macattribute.demo", "1"); }
 /* ================= nav + auth ================= */
 const NAV = [["library", "book", "Library", () => ATTRS.length + " attributes"], ["builder", "wrench", "Builder", () => "Templates & Jamf import"],
   ["packs", "pack", "Attribute Packs", () => PACKS.length + " curated sets"],
-  ["deploy", "cloud", "Deployments", () => !S.tenant ? "Sign in to Intune" : S.deployed ? S.deployed.length + " in your tenant" : "Loading…"],
+  ["deploy", "cloud", "Deployments", () => !S.tenant ? "Sign in to Intune" : S.deployed ? S.deployed.length + " in your tenant" : S.loadErr ? "Could not load" : "Loading…"],
   ["fleet", "chart", "Fleet Explorer", () => S.tenant ? "Results across your Macs" : "Sign in to Intune"]];
 function renderNav() {
   $("nav").innerHTML = NAV.map(([v, ic, t, s]) => `<button role="tab" data-v="${v}" aria-selected="${S.view === v}"><span class="ic">${svg(ic)}</span><div><div class="tt">${t}</div><div class="ts">${esc(s())}</div></div></button>`).join("");
@@ -125,7 +125,7 @@ function openConnect(err) {
     <ol class="steplist">
       <li>Entra admin center → <b>App registrations</b> → New registration. Name it <code>MacAttribute</code>, single tenant.</li>
       <li>Platform <b>Single-page application</b>, redirect URI <code>${esc(Graph.redirectUri())}</code></li>
-      <li>API permissions → Microsoft Graph → <b>Delegated</b>: <code>DeviceManagementConfiguration.ReadWrite.All</code>, <code>DeviceManagementManagedDevices.Read.All</code>, <code>Group.Read.All</code> → Grant admin consent.</li>
+      <li>API permissions → Microsoft Graph → <b>Delegated</b>: <code>DeviceManagementScripts.ReadWrite.All</code>, <code>DeviceManagementManagedDevices.Read.All</code>, <code>Group.Read.All</code> → Grant admin consent.</li>
       <li>Paste the Application (client) ID and Directory (tenant) ID below.</li>
     </ol>
     <div class="field"><label for="cid">Application (client) ID</label><input type="text" id="cid" value="${esc(Graph.clientId())}" placeholder="00000000-0000-0000-0000-000000000000"></div>

@@ -143,7 +143,7 @@ async function graphMode() {
   ok(post.body.customAttributeType === "string" && post.body.runAsAccount === "system" && post.body.fileName === "security-sip.sh", "POST type/runAs/fileName");
   ok(S.unb64(post.body.scriptContent).includes("# MacAttribute: security-sip@1.0.0") && S.unb64(post.body.scriptContent).startsWith("#!/bin/zsh\n"), "script base64 + marker after shebang");
   ok(post.body.description.includes("MacAttribute: security-sip@1.0.0") && post.body.displayName === "MacAttribute – System Integrity Protection", "description marker + name");
-  ok(S.tokens.some(t => t.includes("DeviceManagementConfiguration.ReadWrite.All")), "write scope requested for deploy");
+  ok(S.tokens.some(t => t.includes("DeviceManagementScripts.ReadWrite.All")), "write scope requested for deploy");
   const asg = calls.find(c => c.url.endsWith("/assign"));
   ok(asg && asg.body.deviceManagementScriptAssignments.length === 1 && asg.body.deviceManagementScriptAssignments[0].target.groupId === "g-pilot"
     && asg.body.deviceManagementScriptAssignments[0].target["@odata.type"] === "#microsoft.graph.groupAssignmentTarget", "assign body");
