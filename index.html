@@ -7,7 +7,7 @@
 <meta name="description" content="Community library of macOS custom attributes for Microsoft Intune. Build, test, deploy and report, from your browser.">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f62fe'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Crect x='7' y='8' width='18' height='12' rx='2'/%3E%3Cpath d='M12 24h8M16 20v4M11 13h4M11 16h7'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=27">
+<link rel="stylesheet" href="assets/app.css?v=28">
 </head>
 <body>
 <div class="wrap">
@@ -23,8 +23,10 @@
 
   <nav class="tabs" role="tablist" id="nav"></nav>
 
+  <main>
+
   <!-- LIBRARY -->
-  <div class="view on" id="v-library">
+  <div class="view on" id="v-library"><h2 class="sr-only">Attribute library</h2>
     <div class="toolrow"><input id="q" type="search" placeholder="Search attributes, e.g. FileVault, Defender, battery…"></div>
     <div class="chips" id="cats"></div>
     <div class="lib">
@@ -34,7 +36,7 @@
   </div>
 
   <!-- BUILDER -->
-  <div class="view" id="v-builder">
+  <div class="view" id="v-builder"><h2 class="sr-only">Builder</h2>
     <div class="builder">
       <div class="panel">
         <div class="seg big" id="bmode"><button class="on" data-m="tpl">Template</button><button data-m="jamf">Import or edit script</button></div>
@@ -71,23 +73,25 @@
   </div>
 
   <!-- PACKS -->
-  <div class="view" id="v-packs">
+  <div class="view" id="v-packs"><h2 class="sr-only">Attribute bundles</h2>
     <div class="steps"><span>1 · Choose a bundle</span><i>→</i><span>2 · Review scripts</span><i>→</i><span>3 · Pick groups</span><i>→</i><span>4 · Confirm</span><i>→</i><span>5 · Monitor in Deployments and Fleet Explorer</span></div>
     <div class="cards" id="packlist"></div>
   </div>
 
   <!-- DEPLOYMENTS -->
-  <div class="view" id="v-deploy"><div id="deploybody"></div></div>
+  <div class="view" id="v-deploy"><h2 class="sr-only">Deployments</h2><div id="deploybody"></div></div>
 
   <!-- FLEET -->
-  <div class="view" id="v-fleet"><div id="fleetbody"></div></div>
+  <div class="view" id="v-fleet"><h2 class="sr-only">Fleet Explorer</h2><div id="fleetbody"></div></div>
+
+  </main>
 
   <footer>MacAttribute.app talks to Microsoft Graph directly from your browser with your own delegated sign-in. No tenant data is sent to a MacAttribute server. Page visits are counted with Cloudflare Web Analytics, without cookies; tenant data, tokens and scripts never go to Cloudflare.<br>Review every script before you deploy it. Intune runs custom attribute scripts as root unless they are set to run in the user's context.</footer>
 </div>
 
 <div class="bottombar">Made by <a href="https://www.linkedin.com/in/simoneriksendk/" target="_blank" rel="noopener noreferrer">Simon Hartmann Eriksen</a> · <a href="https://www.simsenblog.dk/tools/" target="_blank" rel="noopener noreferrer">More free tools</a> · <a href="https://www.simsenblog.dk/" target="_blank" rel="noopener noreferrer">simsenblog.dk</a></div>
 <div class="scrim" id="scrim"><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Example for the Jamf import (kept as plain text so no escaping is needed) -->
 <script type="text/plain" id="jamf-example"><?xml version="1.0" encoding="UTF-8"?>
@@ -105,11 +109,11 @@ fi
 </scriptContentsMac>
 </extensionAttribute></script>
 
-<script src="config.js?v=27"></script>
-<script src="library.js?v=27"></script>
+<script src="config.js?v=28"></script>
+<script src="library.js?v=28"></script>
 <script src="vendor/msal-browser.min.js"></script>
-<script src="assets/tenant-graph.js?v=27"></script>
-<script src="assets/tenant-demo.js?v=27"></script>
-<script src="assets/app.js?v=27"></script>
+<script src="assets/tenant-graph.js?v=28"></script>
+<script src="assets/tenant-demo.js?v=28"></script>
+<script src="assets/app.js?v=28"></script>
 </body>
 </html>
