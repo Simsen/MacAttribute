@@ -47,7 +47,7 @@
     if (location.protocol === "file:") return null; // MSAL needs http(s); use scripts/serve.sh locally
     msal = new window.msal.PublicClientApplication({
       auth: { clientId: clientId(), authority: "https://login.microsoftonline.com/" + tenantId(), redirectUri: redirectUri(), postLogoutRedirectUri: redirectUri() },
-      cache: { cacheLocation: "localStorage" },
+      cache: { cacheLocation: "sessionStorage" }, // tokens live only as long as the tab
     });
     await msal.initialize();
     const res = await msal.handleRedirectPromise();

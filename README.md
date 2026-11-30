@@ -90,7 +90,7 @@ MacAttribute requests these **delegated Microsoft Graph permissions**:
 | `User.Read` | Identify the signed-in account and tenant. |
 | `DeviceManagementScripts.ReadWrite.All` | Create, update, assign and delete. **Requested only the first time you deploy.** |
 
-The app uses **MSAL.js with authorization code + PKCE** and no client secret. Tokens and tenant data stay in your browser and go only to Microsoft.
+The app uses **MSAL.js with authorization code + PKCE** and no client secret. Tokens are cached in the browser tab's `sessionStorage`, so they are gone when you close the tab. Tokens and tenant data stay in your browser and go only to Microsoft.
 
 macattribute.app counts page visits with [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/): no cookies, no stored IP addresses, and nothing about your tenant, devices or scripts.
 
